@@ -196,7 +196,7 @@ html:has(#theme option[value="light"]:checked) .bar{background:rgba(239,235,227,
 html:has(#theme option[value="light"]:checked) .nav a.l{color:var(--ink)}
 </style>
 <style id="web">
-.wtop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;width:100%}
+.wtop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:flex-start;width:100%}
 .wtop .key{padding:12px 20px;min-height:48px;font-size:14px}
 .whero{padding:96px 40px 40px;position:relative;overflow:hidden}
 .whero h1{font-size:clamp(34px,7vw,96px);line-height:1;font-weight:800;max-width:1100px}
@@ -241,7 +241,7 @@ html:has(#theme option[value="light"]:checked) .nav a.l{color:var(--ink)}
 @media (max-width:800px){.whero{padding:56px 20px 20px}.start,.job{padding:24px;margin-left:0;margin-right:0}.job{grid-template-columns:1fr}.job textarea{min-height:240px}.why li{padding:24px}}
 </style>
 <style id="mtfont">@font-face{font-family:'MUIR Tech Display';src:url(/assets/MUIRTechDisplay-Regular.woff2) format('woff2');font-display:swap}h1,h2,h3,.key,.mtab,.eyebrow,.run,.st,summary,legend{font-synthesis:none}</style>
-<style id="btn3d">.b3d{position:relative;display:inline-flex;align-items:flex-start;justify-content:center;font-family:"MUIR Tech Display","Syne",sans-serif;font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#D9C68C;text-decoration:none;white-space:nowrap;cursor:pointer;height:74px;min-width:230px;padding:0 26px;box-sizing:border-box;background:none!important;box-shadow:none!important;border-style:solid;border-width:0 22px;border-color:transparent;border-image:url(/assets/keycap-btn.webp) 0 96 fill / 0 22px stretch;border-radius:0;text-shadow:0 1px 0 rgba(0,0,0,.8),0 0 10px rgba(195,175,117,.25);transition:transform .14s cubic-bezier(.3,.7,.4,1),filter .2s}.b3d>span{display:block;margin-top:13px;line-height:1.2}.b3d:hover{transform:translateY(5px) scaleY(.96);filter:brightness(1.12) drop-shadow(0 0 10px rgba(42,200,230,.45))}.b3d:active{transform:translateY(8px) scaleY(.92)}.b3d:focus-visible{outline:3px solid #C3AF75;outline-offset:5px}.b3d:disabled{opacity:.6;cursor:wait}@media (prefers-reduced-motion:reduce){.b3d{transition:none}.b3d:hover,.b3d:active{transform:none}}</style><style id="gapfix1201">@media (max-width:700px){.whero{padding-bottom:8px!important}#what.sec{padding-top:24px!important}}</style><style id="helplink1201">.helplink{position:fixed;right:20px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;font-size:15px!important;padding:11px 20px!important;min-height:48px!important;gap:8px!important;border-bottom-width:6px!important;border-radius:12px!important}.helplink::before{width:9px!important;height:9px!important}@media (max-width:700px){.helplink{right:12px;font-size:13px!important;padding:7px 14px!important;min-height:40px!important;gap:7px!important;border-bottom-width:4px!important;border-radius:10px!important}.helplink::before{width:8px!important;height:8px!important}}</style><link rel="canonical" href="https://muirtechco.com/websites">
+<style id="btn3d">.b3d{position:relative;display:inline-flex;align-items:flex-start;justify-content:center;font-family:"MUIR Tech Display","Syne",sans-serif;font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#D9C68C;text-decoration:none;white-space:nowrap;cursor:pointer;height:74px;min-width:230px;padding:0 26px;box-sizing:border-box;background:none!important;box-shadow:none!important;border-style:solid;border-width:0 22px;border-color:transparent;border-image:url(/assets/keycap-btn.webp) 0 96 fill / 0 22px stretch;border-radius:0;text-shadow:0 1px 0 rgba(0,0,0,.8),0 0 10px rgba(195,175,117,.25);transition:transform .14s cubic-bezier(.3,.7,.4,1),filter .2s}.b3d>span{display:block;margin-top:13px;line-height:1.2}.b3d:hover{transform:translateY(5px) scaleY(.96);filter:brightness(1.12) drop-shadow(0 0 10px rgba(42,200,230,.45))}.b3d:active{transform:translateY(8px) scaleY(.92)}.b3d:focus-visible{outline:3px solid #C3AF75;outline-offset:5px}.b3d:disabled{opacity:.6;cursor:wait}@media (prefers-reduced-motion:reduce){.b3d{transition:none}.b3d:hover,.b3d:active{transform:none}}</style><style id="emcss">.emw{display:grid;gap:16px;max-width:900px}.emb{padding-left:74px}.emb p{margin:0 0 10px;color:var(--mut)}.emb ul{margin:0 0 6px;padding:0;list-style:none}.emb li{padding:6px 0 6px 22px;position:relative;color:var(--mut)}.emb li::before{content:"";position:absolute;left:0;top:15px;width:8px;height:8px;border-radius:50%;background:var(--gold)}.emq a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}.emq a:hover{color:#fff}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}@media(max-width:700px){.emb{padding-left:28px}}</style><style id="ckpretty">.opts input{appearance:none;-webkit-appearance:none;width:22px;height:22px;min-width:22px;border:2px solid rgba(255,255,255,.75);border-radius:6px;background:rgba(0,0,0,.35);display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s}.opts input[type=radio]{border-radius:50%}.opts label:hover input{border-color:var(--gold);box-shadow:0 0 0 4px rgba(195,175,117,.15)}.opts input:checked{background:var(--gold);border-color:var(--gold)}.opts input:checked::after{content:"";width:6px;height:11px;border:solid #111418;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}.opts input[type=radio]:checked::after{width:9px;height:9px;border:0;border-radius:50%;background:#111418;transform:none}.opts input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}@media(prefers-reduced-motion:reduce){.opts input{transition:none}}</style><style id="gapfix1201">@media (max-width:700px){.whero{padding-bottom:8px!important}#what.sec{padding-top:24px!important}}</style><style id="helplink1201">.helplink{position:fixed;right:20px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;font-size:15px!important;padding:11px 20px!important;min-height:48px!important;gap:8px!important;border-bottom-width:6px!important;border-radius:12px!important}.helplink::before{width:9px!important;height:9px!important}@media (max-width:700px){.helplink{right:12px;font-size:13px!important;padding:7px 14px!important;min-height:40px!important;gap:7px!important;border-bottom-width:4px!important;border-radius:10px!important}.helplink::before{width:8px!important;height:8px!important}}</style><link rel="canonical" href="https://muirtechco.com/websites">
 <style id="care1201">#care .cph{margin:28px 0 10px;font-size:22px}
 #care .cpl{list-style:none;margin:0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 #care .cp{padding:20px;border-radius:18px;display:flex;flex-direction:column;gap:8px}
@@ -264,7 +264,7 @@ html:has(#theme option[value="light"]:checked) .cpbox{background:#EFEBE3}
 #cpd-card[aria-disabled="true"]{opacity:.45;pointer-events:none}
 .cpq{margin:10px 0 0;font-weight:600}
 .cpck{margin:10px 0!important}
-.cpz{font-size:15px;opacity:.9;margin:14px 0 0}</style></head>
+.cpz{font-size:15px;opacity:.9;margin:14px 0 0}</style><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#0e1115"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MUIR Tech"><link rel="apple-touch-icon" href="/app/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="/app/favicon-32.png"><script src="/app/install.js" defer></script></head>
 <body data-service="Websites">
 <div class="wrap">
 <a class="skip" href="#main">Skip to main content</a>
@@ -422,16 +422,40 @@ fetch('/api/quote',{method:'POST',headers:{'content-type':'application/json'},bo
 </ul>
 </section>
 
+<section id="email" class="sec" aria-labelledby="em-h">
+<h2 id="em-h">Email <span class="it">services.</span></h2>
+<p class="sub">Keep in touch with your customers by email. We clean your list and send your emails for you.</p>
+<div class="emw">
+<details class="win glass">
+<summary><span style="display:flex;align-items:center"><span class="num" aria-hidden="true">01</span><span class="st">Email list cleaning</span></span><span class="pl" aria-hidden="true">+</span></summary>
+<div class="bd emb"><p>Also called list scrubbing. We check every address on your list and take out the ones that will never reach anyone: fake or mistyped addresses, closed accounts, duplicates and spam traps.</p>
+<ul><li>Fewer bounced emails</li><li>Your emails land in inboxes, not spam folders</li><li>You stop paying to send to dead addresses</li><li>You get back a clean list and a short report</li></ul></div>
+</details>
+<details class="win glass">
+<summary><span style="display:flex;align-items:center"><span class="num" aria-hidden="true">02</span><span class="st">Email sending service</span></span><span class="pl" aria-hidden="true">+</span></summary>
+<div class="bd emb"><p>We are your email sender. Newsletters, sales, event news and reminders go out from your own business email address, designed to match your website.</p>
+<ul><li>Email design that matches your brand</li><li>Sign-up form on your website to grow your list</li><li>We schedule and send each email for you</li><li>Unsubscribe links and the email rules handled for you</li><li>A simple report: who opened and who clicked</li></ul>
+<p class="emq"><a href="https://en.wikipedia.org/wiki/Email_service_provider_(marketing)" target="_blank" rel="noopener">What is an email sending service? <span class="sr">(opens in a new tab)</span></a></p></div>
+</details>
+</div>
+</section>
+
 <section id="start" class="sec" aria-labelledby="st-h">
 <h2 id="st-h">Getting <span class="it">started.</span></h2>
 <p class="sub">Check what fits. It only takes a minute and helps us give you a clear quote.</p>
 <div class="start glass">
 <fieldset><legend>Where are you now?</legend><div class="opts"><label><input type="checkbox" name="now" value="No website yet"> No website yet</label><label><input type="checkbox" name="now" value="I have a website that needs work"> I have a website that needs work</label><label><input type="checkbox" name="now" value="I have a web address (domain)"> I have a web address (domain)</label><label><input type="checkbox" name="now" value="I want to move off my current builder"> I want to move off my current builder</label></div></fieldset>
 <fieldset><legend>Which level sounds right?</legend><div class="opts"><label><input type="radio" name="level" value="1 · Refresh"> 1 · Refresh</label><label><input type="radio" name="level" value="2 · Tailored"> 2 · Tailored</label><label><input type="radio" name="level" value="3 · Custom"> 3 · Custom</label><label><input type="radio" name="level" value="4 · Signature"> 4 · Signature</label><label><input type="radio" name="level" value="Not sure yet"> Not sure yet</label></div></fieldset>
-<fieldset><legend>What should the site do?</legend><div class="opts"><label><input type="checkbox" name="do" value="Show my services and how to reach me"> Show my services and how to reach me</label><label><input type="checkbox" name="do" value="Photo gallery of my work"> Photo gallery of my work</label><label><input type="checkbox" name="do" value="Online booking or appointments"> Online booking or appointments</label><label><input type="checkbox" name="do" value="Sell products online"> Sell products online</label><label><input type="checkbox" name="do" value="Quote or contact form"> Quote or contact form</label><label><input type="checkbox" name="do" value="News or blog"> News or blog</label><label><input type="checkbox" name="do" value="Help chat for customers"> Help chat for customers</label><label><input type="checkbox" name="do" value="Spanish or Portuguese pages"> Spanish or Portuguese pages</label></div></fieldset>
-<fieldset><legend>What do you already have?</legend><div class="opts"><label><input type="checkbox" name="have" value="A logo"> A logo</label><label><input type="checkbox" name="have" value="Good photos"> Good photos</label><label><input type="checkbox" name="have" value="Written text"> Written text</label><label><input type="checkbox" name="have" value="Brand colors"> Brand colors</label><label><input type="checkbox" name="have" value="Nothing yet, I need help with these"> Nothing yet, I need help with these</label></div></fieldset>
-<fieldset><legend>About how many pages?</legend><div class="opts"><label><input type="radio" name="pages" value="1 page"> 1 page</label><label><input type="radio" name="pages" value="2 to 5 pages"> 2 to 5 pages</label><label><input type="radio" name="pages" value="6 to 10 pages"> 6 to 10 pages</label><label><input type="radio" name="pages" value="More than 10"> More than 10</label><label><input type="radio" name="pages" value="Not sure"> Not sure</label></div></fieldset>
+
+
+
 <fieldset><legend>When do you need it?</legend><div class="opts"><label><input type="radio" name="when" value="As soon as possible"> As soon as possible</label><label><input type="radio" name="when" value="In the next 1 to 2 months"> In the next 1 to 2 months</label><label><input type="radio" name="when" value="Just exploring for now"> Just exploring for now</label></div></fieldset>
+<div id="cklist"></div>
+<script src="/checklist.js?v=2"></script>
+<script>(function(){var h='';function esc(x){return String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+(window.MT_CHECKLIST||[]).forEach(function(c){if(c.own)return;if(c.t==='text'){h+='<fieldset><legend>'+esc(c.q)+'</legend><div class="field"><input type="text" data-ck name="'+esc(c.k)+'" aria-label="'+esc(c.q)+'" placeholder="'+(/link/i.test(c.q)?'https://':'')+'"></div></fieldset>';return}
+h+='<fieldset><legend>'+esc(c.q)+'</legend><div class="opts">'+c.o.map(function(o){return '<label><input type="'+(c.t==='radio'?'radio':'checkbox')+'" name="'+esc(c.k)+'" value="'+esc(o)+'"> '+esc(o)+'</label>'}).join('')+'</div></fieldset>'});
+document.getElementById('cklist').outerHTML=h})();</script>
 </div>
 
 <div class="job glass">
@@ -471,8 +495,8 @@ function vals(n){return Array.prototype.map.call(document.querySelectorAll('inpu
 $('#wsend').addEventListener('click',function(){
 var name=$('#wn').value.trim(),em=$('#we').value.trim(),ph=$('#wp').value.trim(),btn=this,ok=$('#wok');
 var good=name&&(em||ph.replace(/\D/g,'').length>=10);$('#werr').hidden=good;if(!good){(!name?$('#wn'):$('#we')).focus();return}
-var A={},names={};[].forEach.call(document.querySelectorAll('.start input[name]'),function(i){names[i.name]=1});Object.keys(names).forEach(function(n){var v=vals(n);if(v.length)A[n]=v.length===1&&document.querySelector('input[name="'+n+'"]').type==='radio'?v[0]:v});
-if($('#wb').value.trim())A[$('label[for=wb]').textContent]=$('#wb').value.trim();if($('#wu').value.trim())A[$('label[for=wu]').textContent]=$('#wu').value.trim();
+var A={},names={};[].forEach.call(document.querySelectorAll('.start input[name]:not([data-ck])'),function(i){names[i.name]=1});Object.keys(names).forEach(function(n){var v=vals(n);if(v.length)A[n]=v.length===1&&document.querySelector('input[name="'+n+'"]').type==='radio'?v[0]:v});
+[].forEach.call(document.querySelectorAll('.start input[data-ck]'),function(i){if(i.value.trim())A[i.name]=i.value.trim()});if($('#wb').value.trim())A[$('label[for=wb]').textContent]=$('#wb').value.trim();if($('#wu').value.trim())A[$('label[for=wu]').textContent]=$('#wu').value.trim();
 btn.disabled=true;ok.hidden=false;ok.style.color='';ok.textContent='Sending...';
 fetch('/api/quote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({service:SERVICE,name:name,email:em,phone:ph,address:$('#wa').value.trim(),date:$('#wd').value,answers:A,message:$('#wm').value.trim(),website:($('#whp')||{}).value||''})}).then(function(r){return r.json()}).then(function(j){btn.disabled=false;
 if(j&&j.ok){ok.style.color='var(--gold)';ok.textContent='Thanks! Your request '+j.number+' was sent. We will get back to you with a quote soon.'}else{ok.style.color='#F2B8A2';ok.textContent=(j&&j.error)||'It did not send. Please call or text (603) 600-2843.'}
