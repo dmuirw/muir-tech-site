@@ -71,8 +71,8 @@ function render(){
  cb.addEventListener('change',upd);if(amtIn)amtIn.addEventListener('input',upd);upd();
  var a=el('a','key k1','Pay by card');a.href=STRIPE+(job?('?client_reference_id='+encodeURIComponent(job)):'');a.target='_blank';a.rel='noopener';var pr=el('div','row');pr.appendChild(a);var zb=el('button','key k1','Pay with Zelle');zb.type='button';zb.onclick=function(){var z=M.querySelectorAll('.opt');z[z.length-1].scrollIntoView({behavior:'smooth',block:'start'})};pr.appendChild(zb);o1.appendChild(pr);b.appendChild(o1);
  var o2=el('div','opt');o2.appendChild(el('h3',null,'Zelle (no fee)'));
- o2.appendChild(el('p',null,'In your bank app, send with Zelle to '+ZELLE_NAME+' at:'));
- var r=el('div','row');r.appendChild(el('span','num',ZELLE));var c=el('button','key k1','Copy number');c.type='button';var ok=el('p','ok','Copied.');ok.hidden=true;c.onclick=function(){copy('6177195544',ok)};r.appendChild(c);o2.appendChild(r);o2.appendChild(ok);
+ o2.appendChild(el('p',null,'Tap the button below to copy our Zelle number. Then open Zelle in your bank app and paste it. You will see it there, with the name '+ZELLE_NAME+'.'));
+ var r=el('div','row');var c=el('button','key k1','Copy Zelle number');c.type='button';var ok=el('p','ok','Copied. Now paste it into Zelle.');ok.hidden=true;c.onclick=function(){copy('6177195544',ok)};r.appendChild(c);o2.appendChild(r);o2.appendChild(ok);
  o2.appendChild(el('p',null,job?('Put '+job+' in the memo so we know which job it is for.'):'Put your name, or your job number if you have one, in the memo.'));
  b.appendChild(o2);
  var qq=el('p','sub','Questions? Text ');var qa=el('a',null,'(603) 600-2843');qa.href='sms:+16036002843';qq.appendChild(qa);qq.appendChild(document.createTextNode('.'));b.appendChild(qq);
