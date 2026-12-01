@@ -19,6 +19,17 @@ var css='.mtpay-btn{margin-left:0}'+
 '#mtpay .num{font:700 20px/1.2 ui-monospace,Menlo,monospace}'+
 '#mtpay .x{float:right;background:none;border:0;color:inherit;font-size:30px;line-height:1;cursor:pointer;padding:0 4px;min-width:44px;min-height:44px}'+
 '#mtpay .key{font-size:14px;padding:12px 18px;min-height:48px}'+
+'#mtpay .lab{display:block;font-size:15px;margin:0 0 4px}'+
+'#mtpay #mtpay-amt{font:inherit;font-size:18px;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(4,22,30,.8);color:inherit;min-height:46px;margin:0 0 12px}'+
+'html:has(#theme option[value="light"]:checked) #mtpay #mtpay-amt{background:#fff;border-color:rgba(0,0,0,.35)}'+
+'#mtpay .ck{display:flex;align-items:flex-start;gap:12px;cursor:pointer;font-size:16px;line-height:1.4;margin:0 0 6px;position:relative}'+
+'#mtpay .ck input{position:absolute;opacity:0;width:30px;height:30px;margin:0;cursor:pointer}'+
+'#mtpay .ck .sq{flex:none;width:30px;height:30px;border:2px solid var(--gold,#C3AF75);border-radius:6px;display:flex;align-items:center;justify-content:center}'+
+'#mtpay .ck input:checked+.sq{background:var(--gold,#C3AF75)}'+
+'#mtpay .ck input:checked+.sq::after{content:"";width:8px;height:15px;border:solid #030608;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}'+
+'#mtpay .ck input:focus-visible+.sq{outline:3px solid #fff;outline-offset:2px}'+
+'#mtpay .note{font-size:15px;opacity:.85;margin:0 0 8px 42px}'+
+'#mtpay .tot{font:700 18px/1.35 "MUIR Tech Display","Syne",sans-serif;margin:0 0 12px;min-height:1px}'+
 '#mtpay .ok{font-size:15px;margin:6px 0 0}';
 var s=document.createElement('style');s.id='mtpaycss';s.textContent=css;document.head.appendChild(s);
 
@@ -42,9 +53,16 @@ function render(){
  b.appendChild(el('p','sub',job?('Job '+job):'Pay for a visit, remote help or a job.'));
  if(amount>0)b.appendChild(el('p','amt',money(amount)));
  var o1=el('div','opt');o1.appendChild(el('h3',null,'Card, Apple Pay or Cash App'));
- o1.appendChild(el('p',null,amount>0?('Type '+money(amount)+' as the amount on the next page.'):'Type the amount from your bill on the next page.'));
+ var amtIn=null;
+ if(!(amount>0)){var lb=el('label','lab','Amount on your bill');lb.setAttribute('for','mtpay-amt');o1.appendChild(lb);amtIn=el('input');amtIn.id='mtpay-amt';amtIn.type='text';amtIn.inputMode='decimal';amtIn.placeholder='$0.00';amtIn.autocomplete='off';o1.appendChild(amtIn)}
+ var ck=el('label','ck');var cb=el('input');cb.type='checkbox';cb.id='mtpay-cc';var box=el('span','sq');box.setAttribute('aria-hidden','true');var ct=el('span',null,'I’m paying with a credit card (adds the card company’s standard 2.9% + 30¢ fee)');ck.appendChild(cb);ck.appendChild(box);ck.appendChild(ct);o1.appendChild(ck);
+ o1.appendChild(el('p','note','No fee for debit cards or Zelle.'));
+ var tot=el('p','tot');tot.setAttribute('aria-live','polite');o1.appendChild(tot);
+ function base(){if(amount>0)return amount;var v=parseFloat(String(amtIn.value).replace(/[^0-9.]/g,''));return isFinite(v)&&v>0?v:0}
+ function upd(){var b=base();if(!b){tot.textContent='';return}var f=cb.checked?Math.round((b*0.029+0.30)*100)/100:0;tot.textContent=(f?('Bill '+money(b)+' + card fee '+money(f)+' = '):'')+'Type '+money(b+f)+' on the next page.'}
+ cb.addEventListener('change',upd);if(amtIn)amtIn.addEventListener('input',upd);upd();
  var a=el('a','key k1','Pay by card');a.href=STRIPE+(job?('?client_reference_id='+encodeURIComponent(job)):'');a.target='_blank';a.rel='noopener';o1.appendChild(a);b.appendChild(o1);
- var o2=el('div','opt');o2.appendChild(el('h3',null,'Zelle'));
+ var o2=el('div','opt');o2.appendChild(el('h3',null,'Zelle (no fee)'));
  o2.appendChild(el('p',null,'In your bank app, send with Zelle to '+ZELLE_NAME+' at:'));
  var r=el('div','row');r.appendChild(el('span','num',ZELLE));var c=el('button','key k1','Copy number');c.type='button';var ok=el('p','ok','Copied.');ok.hidden=true;c.onclick=function(){copy('6177195544',ok)};r.appendChild(c);o2.appendChild(r);o2.appendChild(ok);
  o2.appendChild(el('p',null,job?('Put '+job+' in the memo so we know which job it is for.'):'Put your name, or your job number if you have one, in the memo.'));
