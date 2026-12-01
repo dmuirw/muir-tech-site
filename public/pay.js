@@ -91,7 +91,7 @@ function addBtn(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addBtn);else addBtn();
 /* 12-01-2026: menu buttons take you straight to the page content */
 function jumpMain(){var h=document.querySelector('header.nav')||document.querySelector('header');if(!h)return;var r=h.getBoundingClientRect();if(r.height<innerHeight*0.35)return;var y=r.bottom+window.pageYOffset-6;var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:y,behavior:rm?'auto':'smooth'})}
-function hookJump(){[].forEach.call(document.querySelectorAll('header [role=tab]'),function(t){t.addEventListener('click',function(){setTimeout(jumpMain,150)})});var same=false;try{same=!!document.referrer&&new URL(document.referrer).host===location.host}catch(e){}if(same&&(location.pathname!=='/'||location.hash))setTimeout(jumpMain,400)}
+function hookJump(){[].forEach.call(document.querySelectorAll('header [role=tab]'),function(t){t.addEventListener('click',function(){setTimeout(jumpMain,150)})});var same=false;try{same=!!document.referrer&&new URL(document.referrer).host===location.host}catch(e){}if(same&&(location.pathname!=='/'||location.hash)){var tries=0;var go=function(){if(window.pageYOffset<20)jumpMain()};[350,900,1600].forEach(function(ms){setTimeout(go,ms)});window.addEventListener('load',function(){setTimeout(go,150)})}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hookJump);else hookJump();
 
 })();
