@@ -34,6 +34,10 @@ var css='.mtpay-btn{margin-left:0}'+
 'header a.key.k1[href^="tel:"]:hover,header .mtpay-btn:hover,#mtpay .key:hover{transform:translateY(4px) scaleY(.96)!important;filter:brightness(1.08) drop-shadow(0 0 12px rgba(230,205,130,.55))!important;background:none!important}'+
 'header a.key.k1[href^="tel:"]:active,header .mtpay-btn:active,#mtpay .key:active{transform:translateY(7px) scaleY(.92)!important}'+
 'header .mtpay-btn{min-width:110px}'+
+'#mtpay .qpl{font-size:15px;margin:0 0 6px!important}'+
+'#mtpay .qp{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}'+
+'#mtpay .qpb{font:inherit;font-size:15px;color:inherit;background:transparent;border:1px solid var(--gold,#C3AF75);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}'+
+'#mtpay .qpb[aria-pressed="true"]{background:var(--gold,#C3AF75);color:#030608}'+
 '#mtpay .ok{font-size:15px;margin:6px 0 0}';
 var s=document.createElement('style');s.id='mtpaycss';s.textContent=css;document.head.appendChild(s);
 
@@ -58,7 +62,35 @@ function render(){
  if(amount>0)b.appendChild(el('p','amt',money(amount)));
  var o1=el('div','opt');o1.appendChild(el('h3',null,'Debit or credit card, Apple Pay or Cash App'));
  var amtIn=null;
- if(!(amount>0)){var lb=el('label','lab','Amount on your bill');lb.setAttribute('for','mtpay-amt');o1.appendChild(lb);amtIn=el('input');amtIn.id='mtpay-amt';amtIn.type='text';amtIn.inputMode='decimal';amtIn.placeholder='$0.00';amtIn.autocomplete='off';o1.appendChild(amtIn)}
+ if(!(amount>0)){var lb=el('label','lab','Amount on your bill');lb.setAttribute('for','mtpay-amt');o1.appendChild(lb);amtIn=el('input');amtIn.id='mtpay-amt';amtIn.type='text';amtIn.inputMode='decimal';amtIn.placeholder='$0.00';amtIn.autocomplete='off';o1.appendChild(amtIn);var qp=el('div','qp');qp.setAttribute('role','group');qp.setAttribute('aria-label','Tech support time');[['15 min',29],['30 min',49],['1 hour',79]].forEach(function(x){var q=el('button','qpb',x[0]+' \u00b7 
+ var ck=el('label','ck');var cb=el('input');cb.type='checkbox';cb.id='mtpay-cc';var box=el('span','sq');box.setAttribute('aria-hidden','true');var ct=el('span',null,'I’m paying with a credit card (adds the card company’s standard 2.9% + 30¢ fee)');ck.appendChild(cb);ck.appendChild(box);ck.appendChild(ct);o1.appendChild(ck);
+ o1.appendChild(el('p','note','No fee for debit cards or Zelle.'));
+ var tot=el('p','tot');tot.setAttribute('aria-live','polite');o1.appendChild(tot);
+ function base(){if(amount>0)return amount;var v=parseFloat(String(amtIn.value).replace(/[^0-9.]/g,''));return isFinite(v)&&v>0?v:0}
+ function upd(){var b=base();if(!b){tot.textContent='';return}var f=cb.checked?Math.round((b*0.029+0.30)*100)/100:0;tot.textContent=(f?('Bill '+money(b)+' + card fee '+money(f)+' = '):'')+'Type '+money(b+f)+' on the next page.'}
+ cb.addEventListener('change',upd);if(amtIn)amtIn.addEventListener('input',upd);upd();
+ var a=el('a','key k1','Pay by card');a.href=STRIPE+(job?('?client_reference_id='+encodeURIComponent(job)):'');a.target='_blank';a.rel='noopener';o1.appendChild(a);b.appendChild(o1);
+ var o2=el('div','opt');o2.appendChild(el('h3',null,'Zelle (no fee)'));
+ o2.appendChild(el('p',null,'In your bank app, send with Zelle to '+ZELLE_NAME+' at:'));
+ var r=el('div','row');r.appendChild(el('span','num',ZELLE));var c=el('button','key k1','Copy number');c.type='button';var ok=el('p','ok','Copied.');ok.hidden=true;c.onclick=function(){copy('6177195544',ok)};r.appendChild(c);o2.appendChild(r);o2.appendChild(ok);
+ o2.appendChild(el('p',null,job?('Put '+job+' in the memo so we know which job it is for.'):'Put your name, or your job number if you have one, in the memo.'));
+ b.appendChild(o2);
+ b.appendChild(el('p','sub','Questions? Call or text (603) 600-2843.'));
+}
+function open(o){o=o||{};job=o.job||'';amount=+o.amount||0;last=document.activeElement;if(!M)build();render();M.hidden=false;document.body.style.overflow='hidden';M.querySelector('.x').focus()}
+function close(){M.hidden=true;document.body.style.overflow='';if(last&&last.focus)last.focus()}
+window.mtPay=open;
+
+function addBtn(){
+ var call=document.querySelector('header a.key.k1[href^="tel:"]');if(!call||document.querySelector('.mtpay-btn'))return;
+ var p=el('a','key k1 mtpay-btn');p.href='#pay';p.setAttribute('role','button');var sp=el('span',null,'Pay');p.appendChild(sp);
+ if(call.getAttribute('style'))p.setAttribute('style',call.getAttribute('style'));
+ p.addEventListener('click',function(e){e.preventDefault();open()});
+ call.parentNode.insertBefore(p,call.nextSibling);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addBtn);else addBtn();
+})();
++x[1]);q.type='button';q.onclick=function(){amtIn.value=x[1];[].forEach.call(qp.children,function(c){c.setAttribute('aria-pressed',c===q?'true':'false')});upd()};qp.appendChild(q)});o1.insertBefore(el('p','qpl','Tech support time:'),lb);o1.insertBefore(qp,lb)}
  var ck=el('label','ck');var cb=el('input');cb.type='checkbox';cb.id='mtpay-cc';var box=el('span','sq');box.setAttribute('aria-hidden','true');var ct=el('span',null,'I’m paying with a credit card (adds the card company’s standard 2.9% + 30¢ fee)');ck.appendChild(cb);ck.appendChild(box);ck.appendChild(ct);o1.appendChild(ck);
  o1.appendChild(el('p','note','No fee for debit cards or Zelle.'));
  var tot=el('p','tot');tot.setAttribute('aria-live','polite');o1.appendChild(tot);
