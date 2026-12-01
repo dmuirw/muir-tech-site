@@ -1,5 +1,5 @@
 {
-  // MUIR Tech website (muirtech.net). Cloudflare rebuilds and publishes this on every push to main.
+  // MUIR Tech website (muirtechco.com). Cloudflare rebuilds and publishes this on every push to main.
   "name": "proud-math-054a",
   "main": "worker.js",
   "compatibility_date": "2026-11-18",

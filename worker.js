@@ -152,8 +152,8 @@ async function auth(path, req, env, url) {
       env.DB.prepare('INSERT OR REPLACE INTO codes (email, h, exp, tries, ret) VALUES (?,?,?,0,?)').bind(email, await sha('c|' + email + '|' + code), now + CODE_MIN * 60e3, safeRet(d.ret)),
     ]);
     const okSend = await sendEmail(env, email, 'Your MUIR Tech code: ' + code,
-      `Your MUIR Tech sign-in code is ${code}\n\nType it on the sign-in page. It works for ${CODE_MIN} minutes.\nIf you did not ask for this, you can ignore this email.\n\nMUIR Tech · muirtech.net`,
-      `<div style="font:16px/1.5 system-ui,sans-serif"><p>Your MUIR Tech sign-in code:</p><p style="font:700 34px/1 monospace;letter-spacing:6px">${code}</p><p>Type it on the sign-in page. It works for ${CODE_MIN} minutes.</p><p style="color:#666;font-size:13px">If you did not ask for this, you can ignore this email. · muirtech.net</p></div>`);
+      `Your MUIR Tech sign-in code is ${code}\n\nType it on the sign-in page. It works for ${CODE_MIN} minutes.\nIf you did not ask for this, you can ignore this email.\n\nMUIR Tech · muirtechco.com`,
+      `<div style="font:16px/1.5 system-ui,sans-serif"><p>Your MUIR Tech sign-in code:</p><p style="font:700 34px/1 monospace;letter-spacing:6px">${code}</p><p>Type it on the sign-in page. It works for ${CODE_MIN} minutes.</p><p style="color:#666;font-size:13px">If you did not ask for this, you can ignore this email. · muirtechco.com</p></div>`);
     if (!okSend) return bad('We could not send the email just now. Please try Google or Apple.', 502);
     return json({ ok: true });
   }
@@ -215,12 +215,12 @@ const KINDS = ['Computer repair', 'Upgrade or new build', 'Wi-Fi or network', 'P
 async function notifyCustomer(env, email, text, projectTitle) {
   const u = await env.DB.prepare('SELECT phone, notify FROM users WHERE email=?').bind(email).first() || {};
   const where = projectTitle ? ' about "' + projectTitle + '"' : '';
-  const link = 'https://muirtech.net/account';
+  const link = 'https://muirtechco.com/account';
   const tasks = [];
   const noEmail = /@no-email\.muirtech\.net$/.test(email);
   if (u.notify !== 'text' && !noEmail) tasks.push(sendEmail(env, email, 'New message from MUIR Tech' + where, `MUIR Tech sent you a message${where}:\n\n${text}\n\nSee it and reply: ${link}`,
     `<div style="font:16px/1.5 system-ui,sans-serif"><p>MUIR Tech sent you a message${esc(where)}:</p><blockquote style="border-left:3px solid #C3AF75;margin:0;padding:6px 12px">${esc(text).replace(/\n/g, '<br>')}</blockquote><p><a href="${link}">See it and reply</a></p></div>`));
-  if ((u.notify === 'text' || u.notify === 'both' || noEmail) && u.phone) tasks.push(sendText(env, u.phone, 'MUIR Tech' + where + ': ' + text.slice(0, 400) + ' — reply at muirtech.net/account'));
+  if ((u.notify === 'text' || u.notify === 'both' || noEmail) && u.phone) tasks.push(sendText(env, u.phone, 'MUIR Tech' + where + ': ' + text.slice(0, 400) + ' — reply at muirtechco.com/account'));
   await Promise.all(tasks);
 }
 async function portal(path, req, env) {
@@ -248,7 +248,7 @@ async function portal(path, req, env) {
     if (title.length < 3) return bad('Please give the job a short name, like "Laptop won\'t start".');
     const now = Date.now();
     const r = await env.DB.prepare('INSERT INTO projects (email, title, kind, status, details, created, updated) VALUES (?,?,?,?,?,?,?)').bind(email, title, kind, 'New request', details, now, now).run();
-    await alertOwner(env, 'New MUIR Tech job request: ' + title, `${email} started a new job.\n\n${kind}: ${title}\n\n${details}\n\nOpen: https://muirtech.net/admin`);
+    await alertOwner(env, 'New MUIR Tech job request: ' + title, `${email} started a new job.\n\n${kind}: ${title}\n\n${details}\n\nOpen: https://muirtechco.com/admin`);
     return json({ ok: true, id: r.meta && r.meta.last_row_id });
   }
   if (path === '/api/portal/approve') {
@@ -256,7 +256,7 @@ async function portal(path, req, env) {
     const q = await env.DB.prepare("SELECT q.status, p.title FROM quotes q JOIN projects p ON p.id=q.project_id WHERE q.project_id=? AND p.email=?").bind(pid, email).first();
     if (!q || q.status !== 'sent') return bad('That quote cannot be approved right now.');
     await env.DB.prepare("UPDATE quotes SET status='approved', updated=? WHERE project_id=?").bind(Date.now(), pid).run();
-    await alertOwner(env, 'Quote approved: ' + pnum(pid) + ' ' + q.title, email + ' approved quote ' + pnum(pid) + ' for "' + q.title + '".\n\nhttps://muirtech.net/admin');
+    await alertOwner(env, 'Quote approved: ' + pnum(pid) + ' ' + q.title, email + ' approved quote ' + pnum(pid) + ' for "' + q.title + '".\n\nhttps://muirtechco.com/admin');
     return json({ ok: true });
   }
   if (path === '/api/portal/message') {
@@ -267,7 +267,7 @@ async function portal(path, req, env) {
     await env.DB.prepare('INSERT INTO messages (email, project_id, sender, body, created, seen_customer, seen_muir) VALUES (?,?,?,?,?,1,0)').bind(email, pid, 'customer', body, now).run();
     if (pid) await env.DB.prepare('UPDATE projects SET updated=? WHERE id=?').bind(now, pid).run();
     const u = await env.DB.prepare('SELECT name, phone FROM users WHERE email=?').bind(email).first() || {};
-    await alertOwner(env, 'New message from ' + (u.name || email) + (title ? ' about ' + title : ''), `${u.name || ''} <${email}>${u.phone ? ' ' + u.phone : ''}${title ? '\nJob: ' + title : ''}\n\n${body}\n\nReply: https://muirtech.net/admin`);
+    await alertOwner(env, 'New message from ' + (u.name || email) + (title ? ' about ' + title : ''), `${u.name || ''} <${email}>${u.phone ? ' ' + u.phone : ''}${title ? '\nJob: ' + title : ''}\n\n${body}\n\nReply: https://muirtechco.com/admin`);
     return json({ ok: true });
   }
   return bad('Not found', 404);
@@ -451,7 +451,7 @@ async function quoteRequest(req, env) {
   const lines = draftLines(service, answers, await pricebook(env));
   await env.DB.prepare('INSERT INTO quotes (project_id, lines, status, notes, updated) VALUES (?,?,?,?,?)').bind(id, JSON.stringify(lines), 'draft', '', now).run();
   const ans = Object.entries(answers).map(([k, v]) => k + ': ' + (Array.isArray(v) ? v.join(', ') : v)).join('\n');
-  await alertOwner(env, 'New quote request ' + pnum(id) + ': ' + title, `${pnum(id)} · ${title}\n\nName: ${name}\nEmail: ${email || '-'}\nPhone: ${phone || '-'}\nAddress: ${address || '-'}\nBest date: ${date || '-'}${biz ? '\nBusiness: ' + biz : ''}\n\n${ans}\n\n${details}\n\nA draft quote is ready to price: https://muirtech.net/admin`);
+  await alertOwner(env, 'New quote request ' + pnum(id) + ': ' + title, `${pnum(id)} · ${title}\n\nName: ${name}\nEmail: ${email || '-'}\nPhone: ${phone || '-'}\nAddress: ${address || '-'}\nBest date: ${date || '-'}${biz ? '\nBusiness: ' + biz : ''}\n\n${ans}\n\n${details}\n\nA draft quote is ready to price: https://muirtechco.com/admin`);
   return json({ ok: true, number: pnum(id) });
 }
 
@@ -530,6 +530,8 @@ async function admin(path, req, env) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), path = url.pathname.replace(/\/+$/, '') || '/';
+    // 12-01-2026: muirtechco.com is the main address; send muirtech.net and www to it
+    if (url.hostname !== 'muirtechco.com' && /(^|\.)(muirtech\.net|muirtechco\.com)$/.test(url.hostname)) return Response.redirect('https://muirtechco.com' + url.pathname + url.search, 301);
     if (path === '/api/translate') {
       if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
       try {

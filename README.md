@@ -1,6 +1,6 @@
 # MUIR Tech website
 
-Live at https://muirtech.net. Cloudflare Worker `proud-math-054a` (dmuirw@gmail.com Cloudflare account).
+Live at https://muirtechco.com (muirtech.net redirects there). Cloudflare Worker `proud-math-054a` (dmuirw@gmail.com Cloudflare account).
 
 - `public/` the website itself (index.html, websites.html, data.js, app.js, tabs.js, assets, IMAGES)
 - `worker.js` serves the site and `/api/translate` (Spanish/Portuguese messages to English, Workers AI)
