@@ -23,21 +23,21 @@ var css='.mtpay-btn{margin-left:0}'+
 'html:has(#theme option[value="light"]:checked) #mtpay #mtpay-amt{background:#fff;border-color:rgba(0,0,0,.35)}'+
 '#mtpay .ck{display:flex;align-items:flex-start;gap:12px;cursor:pointer;font-size:16px;line-height:1.4;margin:0 0 6px;position:relative}'+
 '#mtpay .ck input{position:absolute;opacity:0;width:30px;height:30px;margin:0;cursor:pointer}'+
-'#mtpay .ck .sq{flex:none;width:30px;height:30px;border:2px solid var(--gold,#C3AF75);border-radius:6px;display:flex;align-items:center;justify-content:center}'+
-'#mtpay .ck input:checked+.sq{background:var(--gold,#C3AF75)}'+
+'#mtpay .ck .sq{flex:none;width:30px;height:30px;border:2px solid var(--gold,#C4CAD0);border-radius:6px;display:flex;align-items:center;justify-content:center}'+
+'#mtpay .ck input:checked+.sq{background:var(--gold,#C4CAD0)}'+
 '#mtpay .ck input:checked+.sq::after{content:"";width:8px;height:15px;border:solid #030608;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}'+
 '#mtpay .ck input:focus-visible+.sq{outline:3px solid #fff;outline-offset:2px}'+
 '#mtpay .note{font-size:15px;opacity:.85;margin:0 0 8px 42px}'+
 '#mtpay .tot{font:700 18px/1.35 "MUIR Tech Display","Syne",sans-serif;margin:0 0 12px;min-height:1px}'+
-'header a.key.k1[href^="tel:"],header .mtpay-btn,#mtpay .key{display:inline-flex!important;background:none!important;border-style:solid!important;border-width:0 20px!important;border-color:transparent!important;border-image:url(/assets/keycap-gold.webp) 0 96 fill / 0 20px stretch!important;border-radius:0!important;height:64px!important;min-height:0!important;padding:11px 12px 0!important;align-items:flex-start!important;justify-content:center!important;color:#2A1F06!important;font-size:14px!important;letter-spacing:.07em!important;text-decoration:none!important;text-shadow:0 1px 0 rgba(255,244,207,.55)!important;box-shadow:none!important;box-sizing:border-box!important;filter:drop-shadow(0 4px 10px rgba(195,175,117,.25));transition:transform .14s cubic-bezier(.3,.7,.4,1),filter .2s!important}'+
+'header a.key.k1[href^="tel:"],header .mtpay-btn,#mtpay .key{display:inline-flex!important;background:none!important;border-style:solid!important;border-width:0 20px!important;border-color:transparent!important;border-image:url(/assets/keycap-silver.webp) 0 96 fill / 0 20px stretch!important;border-radius:0!important;height:64px!important;min-height:0!important;padding:11px 12px 0!important;align-items:flex-start!important;justify-content:center!important;color:#1C2126!important;font-size:14px!important;letter-spacing:.07em!important;text-decoration:none!important;text-shadow:0 1px 0 rgba(255,255,255,.3)!important;box-shadow:none!important;box-sizing:border-box!important;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35));transition:transform .14s cubic-bezier(.3,.7,.4,1),filter .2s!important}'+
 'header a.key.k1[href^="tel:"]::before,header .mtpay-btn::before,#mtpay .key::before{display:none!important}'+
-'header a.key.k1[href^="tel:"]:hover,header .mtpay-btn:hover,#mtpay .key:hover{transform:translateY(4px) scaleY(.96)!important;filter:brightness(1.08) drop-shadow(0 0 12px rgba(230,205,130,.55))!important;background:none!important}'+
+'header a.key.k1[href^="tel:"]:hover,header .mtpay-btn:hover,#mtpay .key:hover{transform:translateY(4px) scaleY(.96)!important;filter:brightness(1.04) drop-shadow(0 2px 6px rgba(0,0,0,.35))!important;background:none!important}'+
 'header a.key.k1[href^="tel:"]:active,header .mtpay-btn:active,#mtpay .key:active{transform:translateY(7px) scaleY(.92)!important}'+
 'header .mtpay-btn{min-width:110px}'+
 '#mtpay .qpl{font-size:15px;margin:0 0 6px!important}'+
 '#mtpay .qp{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}'+
-'#mtpay .qpb{font:inherit;font-size:15px;color:inherit;background:transparent;border:1px solid var(--gold,#C3AF75);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}'+
-'#mtpay .qpb[aria-pressed="true"]{background:var(--gold,#C3AF75);color:#030608}'+
+'#mtpay .qpb{font:inherit;font-size:15px;color:inherit;background:transparent;border:1px solid var(--gold,#C4CAD0);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}'+
+'#mtpay .qpb[aria-pressed="true"]{background:var(--gold,#C4CAD0);color:#030608}'+
 '#mtpay .ok{font-size:15px;margin:6px 0 0}';
 var s=document.createElement('style');s.id='mtpaycss';s.textContent=css;document.head.appendChild(s);
 

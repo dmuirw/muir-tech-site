@@ -12,15 +12,15 @@
   '@media (min-width:1000px){.mtabs.mtabs{grid-template-columns:repeat(7,minmax(0,1fr))!important;column-gap:10px;row-gap:4px!important}.mtabs .mtab{grid-row:2;min-width:0;font-size:clamp(12px,1.15vw,15px);letter-spacing:.05em;white-space:normal;text-align:center;line-height:1.1}.mtabs .mtab.mtab-login{grid-row:1;grid-column:7}.mtabs .mtab.mtab-cams{grid-row:1;grid-column:5}.mtabs .mtab.mtab-logos{grid-row:1;grid-column:6}.mtabs{display:grid;grid-template-columns:repeat(8,auto);justify-content:stretch}.mtabs .mtab{padding-left:4px;padding-right:4px}}'+
   /* glass keycap (design #5): the real Recraft keycap picture, stretched sideways to fit each word */
   '.mtab{position:relative;display:inline-flex;align-items:flex-start;justify-content:center;font-family:"MUIR Tech Display","Syne",sans-serif;font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;'+
-   'color:#D9C68C;text-decoration:none;white-space:nowrap;cursor:pointer;height:74px;padding:0 26px;box-sizing:border-box;background:none;'+
+   'color:#DDE2E6;text-decoration:none;white-space:nowrap;cursor:pointer;height:74px;padding:0 26px;box-sizing:border-box;background:none;'+
    'border-style:solid;border-width:0 22px;border-color:transparent;border-image:url(/assets/keycap-btn.webp) 0 96 fill / 0 22px stretch;'+
-   'text-shadow:0 1px 0 rgba(0,0,0,.8),0 0 10px rgba(195,175,117,.25);transition:transform .14s cubic-bezier(.3,.7,.4,1),filter .2s,color .2s;will-change:transform}'+
+   'text-shadow:0 1px 0 rgba(0,0,0,.8),0 0 10px rgba(196,202,208,.25);transition:transform .14s cubic-bezier(.3,.7,.4,1),filter .2s,color .2s;will-change:transform}'+
   '.mtab>span{display:block;margin-top:13px;line-height:1.2;transition:transform .14s cubic-bezier(.3,.7,.4,1)}'+
   '.mtab:hover{transform:translateY(5px) scaleY(.96);filter:brightness(1.12) drop-shadow(0 0 10px rgba(42,200,230,.45))}'+
   '.mtab:active{transform:translateY(8px) scaleY(.92);filter:brightness(.95)}'+
-  '.mtab[aria-selected="true"]{color:#F3E2A8;transform:translateY(4px) scaleY(.97);filter:brightness(1.2) drop-shadow(0 4px 12px rgba(60,220,245,.75))}'+
+  '.mtab[aria-selected="true"]{color:#F1F4F6;transform:translateY(4px) scaleY(.97);filter:brightness(1.2) drop-shadow(0 4px 12px rgba(60,220,245,.75))}'+
   '.mtab[aria-selected="true"]:hover{transform:translateY(6px) scaleY(.95)}'+
-  '.mtab:focus-visible{outline:3px solid #C3AF75;outline-offset:5px}'+
+  '.mtab:focus-visible{outline:3px solid #C4CAD0;outline-offset:5px}'+
   '.mtab-hide{display:none!important}'+
   'header.nav{position:relative!important;top:auto!important}'+
   '@media (max-width:700px){.mtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;padding:10px 0 12px;box-sizing:border-box;max-width:100%}.mtabs .mtab{box-sizing:border-box;min-width:0;width:100%;max-width:100%}.mtab{font-size:12.5px;height:76px;padding:0 12px;border-width:0 18px;border-image-width:0 18px;white-space:normal;text-align:center}.mtab>span{margin-top:9px;line-height:1.08}.mtab:last-child:nth-child(odd){grid-column:1/-1}}'+
@@ -94,6 +94,6 @@
 /* 11-27-2026: the top logo sits on no colored band, so in the Light look it switches to the dark-letter logo */
 (function(){
   var img=document.querySelector('header .hdrlogo'),sel=document.getElementById('theme');if(!img)return;
-  function upd(){var light=sel&&sel.value==='light';img.src=light?'assets/muirtech-lockup-light.png':'assets/muirtech-lockup-dark.png'}
+  function upd(){var light=sel&&sel.value==='light';img.src=light?'assets/muirtech-lockup-light-silver.png':'assets/muirtech-lockup-dark-silver.png'}
   if(sel){sel.addEventListener('change',upd);setTimeout(upd,300)}upd();
 })();
