@@ -52,6 +52,8 @@ async function ensure(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS projects_email ON projects (email)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT, project_id INTEGER, sender TEXT, body TEXT, created INTEGER, seen_customer INTEGER DEFAULT 0, seen_muir INTEGER DEFAULT 0)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS messages_email ON messages (email)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS timers (id INTEGER PRIMARY KEY AUTOINCREMENT, project_id INTEGER, plan_min INTEGER, started INTEGER, stopped INTEGER, start_by TEXT, stop_by TEXT)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS timers_project ON timers (project_id)'),
   ]);
   ready = true;
 }
@@ -233,7 +235,8 @@ async function portal(path, req, env) {
     await env.DB.prepare("UPDATE messages SET seen_customer=1 WHERE email=? AND sender='muir' AND seen_customer=0").bind(email).run();
     await qensure(env);
     const quotes = (await env.DB.prepare("SELECT q.project_id, q.lines, q.status, q.notes, q.updated FROM quotes q JOIN projects p ON p.id=q.project_id WHERE p.email=? AND q.status!='draft'").bind(email).all()).results;
-    return json({ ok: true, user: u, projects, messages, quotes, kinds: KINDS, textOn: textOn(env), owner: owners(env).includes(email) });
+    const timers = (await env.DB.prepare('SELECT t.id, t.project_id, t.plan_min, t.started, t.stopped, t.start_by, t.stop_by FROM timers t JOIN projects p ON p.id=t.project_id WHERE p.email=? ORDER BY t.id').bind(email).all()).results;
+    return json({ ok: true, user: u, projects, messages, quotes, timers, now: Date.now(), kinds: KINDS, textOn: textOn(env), owner: owners(env).includes(email) });
   }
   let d; try { d = await req.json(); } catch { return bad('Bad request'); }
   if (path === '/api/portal/profile') {
@@ -258,6 +261,11 @@ async function portal(path, req, env) {
     await env.DB.prepare("UPDATE quotes SET status='approved', updated=? WHERE project_id=?").bind(Date.now(), pid).run();
     await alertOwner(env, 'Quote approved: ' + pnum(pid) + ' ' + q.title, email + ' approved quote ' + pnum(pid) + ' for "' + q.title + '".\n\nhttps://muirtechco.com/admin');
     return json({ ok: true });
+  }
+  if (path === '/api/portal/timer') {
+    const pid = Number(d.projectId); const p = await env.DB.prepare('SELECT id FROM projects WHERE id=? AND email=?').bind(pid, email).first();
+    if (!p) return bad('That job was not found.', 404);
+    return timerAct(env, pid, d.action, d.plan, 'customer');
   }
   if (path === '/api/portal/message') {
     const body = clean(d.body, 4000); if (!body) return bad('Please type a message.');
@@ -455,6 +463,23 @@ async function quoteRequest(req, env) {
   return json({ ok: true, number: pnum(id) });
 }
 
+// ---------- job timer (12-01-2026): either side starts/stops; every start and stop is kept with its time and who pressed it ----------
+async function timerAct(env, pid, action, plan, by) {
+  await ensure(env); const now = Date.now();
+  const run = await env.DB.prepare('SELECT id FROM timers WHERE project_id=? AND stopped IS NULL').bind(pid).first();
+  if (action === 'start') {
+    if (run) return bad('The timer is already running.');
+    const pm = [15, 30, 60].includes(Number(plan)) ? Number(plan) : 0;
+    await env.DB.prepare('INSERT INTO timers (project_id, plan_min, started, stopped, start_by, stop_by) VALUES (?,?,?,NULL,?,NULL)').bind(pid, pm, now, by).run();
+  } else if (action === 'stop') {
+    if (!run) return bad('The timer is not running.');
+    await env.DB.prepare('UPDATE timers SET stopped=?, stop_by=? WHERE id=?').bind(now, by, run.id).run();
+  } else return bad('Bad request');
+  await env.DB.prepare('UPDATE projects SET updated=? WHERE id=?').bind(now, pid).run();
+  const timers = (await env.DB.prepare('SELECT id, project_id, plan_min, started, stopped, start_by, stop_by FROM timers WHERE project_id=? ORDER BY id').bind(pid).all()).results;
+  return json({ ok: true, timers, now });
+}
+
 // ---------- David's view ----------
 async function admin(path, req, env) {
   const email = await userOf(env, req);
@@ -467,10 +492,12 @@ async function admin(path, req, env) {
     const projects = (await env.DB.prepare('SELECT id, email, title, kind, status, details, created, updated, extra FROM projects ORDER BY updated DESC LIMIT 2000').all()).results;
     const messages = (await env.DB.prepare('SELECT id, email, project_id, sender, body, created, seen_muir FROM messages ORDER BY id DESC LIMIT 5000').all()).results;
     const quotes = (await env.DB.prepare('SELECT project_id, lines, status, notes, updated FROM quotes').all()).results;
-    return json({ ok: true, me: email, users, projects, messages, quotes, pricebook: await pricebook(env), catalog: await catalog(env), emailOn: emailOn(env), textOn: textOn(env) });
+    const timers = (await env.DB.prepare('SELECT id, project_id, plan_min, started, stopped, start_by, stop_by FROM timers ORDER BY id DESC LIMIT 5000').all()).results;
+    return json({ ok: true, me: email, users, projects, messages, quotes, timers, now: Date.now(), pricebook: await pricebook(env), catalog: await catalog(env), emailOn: emailOn(env), textOn: textOn(env) });
   }
   let d; try { d = await req.json(); } catch { return bad('Bad request'); }
   const cust = String(d.email || '').toLowerCase().trim();
+  if (path === '/api/admin/timer') { const pid = Number(d.projectId); const p = await env.DB.prepare('SELECT id FROM projects WHERE id=?').bind(pid).first(); if (!p) return bad('That job was not found.', 404); return timerAct(env, pid, d.action, d.plan, 'muir'); }
   if (path === '/api/admin/seen') { await env.DB.prepare("UPDATE messages SET seen_muir=1 WHERE email=? AND sender='customer'").bind(cust).run(); return json({ ok: true }); }
   if (path === '/api/admin/project') {
     const now = Date.now(), title = clean(d.title, 100);
