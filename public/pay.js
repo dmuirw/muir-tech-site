@@ -4,9 +4,9 @@
 var STRIPE='https://buy.stripe.com/eVq3cu2DP23Q4v532L2go00';
 var ZELLE='(617) 719-5544', ZELLE_NAME='David Muir Williamson';
 var css='.mtpay-btn{margin-left:0}'+
-'#mtpay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.6)}'+
+'#mtpay{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));background:rgba(0,0,0,.6);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}'+
 '#mtpay[hidden]{display:none}'+
-'#mtpay .box{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:rgba(6,22,29,.98);color:var(--ink,#EEF3F5);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.6)}'+
+'#mtpay .box{width:min(440px,100%);margin:auto 0;background:rgba(6,22,29,.98);color:var(--ink,#EEF3F5);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.6)}'+
 'html:has(#theme option[value="light"]:checked) #mtpay .box{background:#EFEBE3;border-color:rgba(0,0,0,.2)}'+
 '#mtpay h2{margin:0 0 4px;font-family:"MUIR Tech Display","Syne",sans-serif;font-size:24px;letter-spacing:.03em;text-transform:uppercase}'+
 '#mtpay .sub{margin:0 0 16px;font-size:16px;opacity:.85}'+
