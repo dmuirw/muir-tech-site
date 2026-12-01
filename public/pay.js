@@ -56,7 +56,7 @@ function render(){
  var h=el('h2',null,'Pay MUIR Tech');h.id='mtpay-h';b.appendChild(h);
  b.appendChild(el('p','sub',job?('Job '+job):'Pay for a visit, remote help or a job.'));
  if(amount>0)b.appendChild(el('p','amt',money(amount)));
- var o1=el('div','opt');o1.appendChild(el('h3',null,'Card, Apple Pay or Cash App'));
+ var o1=el('div','opt');o1.appendChild(el('h3',null,'Debit or credit card, Apple Pay or Cash App'));
  var amtIn=null;
  if(!(amount>0)){var lb=el('label','lab','Amount on your bill');lb.setAttribute('for','mtpay-amt');o1.appendChild(lb);amtIn=el('input');amtIn.id='mtpay-amt';amtIn.type='text';amtIn.inputMode='decimal';amtIn.placeholder='$0.00';amtIn.autocomplete='off';o1.appendChild(amtIn)}
  var ck=el('label','ck');var cb=el('input');cb.type='checkbox';cb.id='mtpay-cc';var box=el('span','sq');box.setAttribute('aria-hidden','true');var ct=el('span',null,'I’m paying with a credit card (adds the card company’s standard 2.9% + 30¢ fee)');ck.appendChild(cb);ck.appendChild(box);ck.appendChild(ct);o1.appendChild(ck);
