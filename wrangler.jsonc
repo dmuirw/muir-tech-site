@@ -3,7 +3,7 @@
   "name": "proud-math-054a",
   "main": "worker.js",
   "compatibility_date": "2026-11-18",
-  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
   "ai": { "binding": "AI" },
   "send_email": [ { "name": "EMAIL" } ],
   "d1_databases": [ { "binding": "DB", "database_name": "muir-tech-customers", "database_id": "ec7536d6-bd34-4d4d-b625-7d9e2dc7f105" } ]
