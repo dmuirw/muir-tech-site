@@ -318,7 +318,7 @@ html:has(#theme option[value="light"]:checked) .cpbox{background:#EFEBE3}
 
 <section id="care" class="sec" aria-labelledby="care-h">
 <h2 id="care-h">Website care, <span class="it">every month.</span></h2>
-<p class="sub">We keep your site fast, safe and easy to find on Google, so you never have to think about it. Month to month, price locked.</p>
+<p class="sub">We keep your site fast, safe and easy to find on Google, so you never have to think about it. Month to month, price locked. Already have a website? <a href="#careup">Sign up for care here</a>.</p>
 <h3 class="cph">Business websites</h3>
 <ul class="cpl"><li class="glass cp"><h4>Basic</h4><p class="pr"><b>$69</b><span>/month</span></p><p>Updates, backups, security and uptime watch, plus 1 small edit a month.</p><p class="cpn">By card: $71.30/month (includes the card fee). Zelle: $69/month.</p><button type="button" class="key k1 cpbtn" data-k="basic" data-n="Basic" data-p="69" data-c="$71.30" data-u="https://buy.stripe.com/5kQ9AS1zL9wiaTtbzh2go02">Choose Basic</button></li><li class="glass cp"><h4>Plus</h4><p class="pr"><b>$139</b><span>/month</span></p><p>Everything in Basic, plus a monthly speed and SEO check, Google listing upkeep and 1 hour of edits.</p><p class="cpn">By card: $143.33/month (includes the card fee). Zelle: $139/month.</p><button type="button" class="key k1 cpbtn" data-k="plus" data-n="Plus" data-p="139" data-c="$143.33" data-u="https://buy.stripe.com/28E4gyguFaAme5FcDl2go03">Choose Plus</button></li><li class="glass cp"><h4>Pro</h4><p class="pr"><b>$379</b><span>/month</span></p><p>Everything in Plus, plus 3 hours of edits and same-day priority help.</p><p class="cpn">By card: $390.29/month (includes the card fee). Zelle: $379/month.</p><button type="button" class="key k1 cpbtn" data-k="pro" data-n="Pro" data-p="379" data-c="$390.29" data-u="https://buy.stripe.com/28EaEWbal23Qe5Fbzh2go04">Choose Pro</button></li></ul>
 <h3 class="cph">Online stores</h3>
@@ -330,6 +330,86 @@ html:has(#theme option[value="light"]:checked) .cpbox{background:#EFEBE3}
 <a class="key k1" id="cpd-card" href="#" target="_blank" rel="noopener" aria-disabled="true">Pay monthly by card</a>
 <p class="cpz">Rather use Zelle? Send <b id="cpd-z"></b> each month with Zelle to David Muir Williamson, with your business name in the memo <button type="button" class="key k1" style="margin:8px 0" onclick="var b=this;try{navigator.clipboard.writeText('6177195544').then(function(){b.textContent='Copied. Paste it into Zelle'})}catch(e){}">Copy Zelle number</button>, and <a href="/#contact">message us</a> so we can start your plan.</p></div></div>
 </section>
+
+<section id="careup" class="sec" aria-labelledby="cu-h">
+<style id="careup1201">#careup .cus{display:grid;gap:14px;margin:0 0 18px}#careup .steps{padding:20px;border-radius:18px;margin:14px 0 18px}#careup .steps h3{margin:0 0 8px;font-size:20px}#careup .steps ol{margin:0;padding-left:22px;line-height:1.6}#careup .steps li{margin:4px 0}#careup .em{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 0}#careup .em code{font-size:17px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.08)}html:has(#theme option[value="light"]:checked) #careup .em code{background:rgba(0,0,0,.06)}#careup .note{font-size:15px;opacity:.85;margin:10px 0 0}#careup .yns{display:grid;gap:8px}#careup .yn{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.25)}#careup .yn span{flex:1 1 240px;font-size:17px}#careup .yn label{display:inline-flex;gap:6px;align-items:center;font-size:17px;min-height:44px}#careup select{font-size:16px;min-height:44px;width:100%;border-radius:10px;padding:8px 10px}</style>
+<h2 id="cu-h">Website care <span class="it">sign-up.</span></h2>
+<p class="sub">Already have a website? Tell us about it, then add MUIR TECH as a user on your site. You never share your password with us.</p>
+<div class="start glass">
+<fieldset><legend>Which care plan?</legend><div class="opts">
+<label><input type="radio" name="cuplan" value="Basic $69/mo"> Basic, $69/mo</label>
+<label><input type="radio" name="cuplan" value="Plus $139/mo"> Plus, $139/mo</label>
+<label><input type="radio" name="cuplan" value="Pro $379/mo"> Pro, $379/mo</label>
+<label><input type="radio" name="cuplan" value="Online store plan"> Online store plan</label>
+<label><input type="radio" name="cuplan" value="Not sure yet"> Not sure yet</label>
+</div></fieldset>
+<div class="cus">
+<div class="field"><label for="cuweb">Your website address</label><input id="cuweb" type="url" inputmode="url" placeholder="https://"></div>
+<div class="field"><label for="cuplat">What is your website built on?</label><select id="cuplat">
+<option value="">Pick one</option><option>WordPress</option><option>Squarespace</option><option>Wix</option><option>Shopify</option><option>GoDaddy Website Builder</option><option>Something else</option><option>Not sure</option></select></div>
+<div class="field"><label for="cudom">Where did you buy your web address (domain)?</label><select id="cudom">
+<option value="">Pick one</option><option>GoDaddy</option><option>Cloudflare</option><option>Namecheap</option><option>Squarespace Domains (was Google Domains)</option><option>Same place as my website</option><option>Something else</option><option>Not sure</option></select></div>
+<div class="field"><label for="cuacct">The email you use to sign in to your website account</label><input id="cuacct" type="email" autocomplete="off" placeholder="Not your password, just the email"></div>
+</div>
+<fieldset><legend>Can MUIR TECH work on these? Pick Yes or No</legend><div class="yns"><div class="yn"><span>Website pages and text</span><label><input type="radio" name="cuyn0" value="Yes"> Yes</label><label><input type="radio" name="cuyn0" value="No"> No</label></div><div class="yn"><span>Photos and gallery</span><label><input type="radio" name="cuyn1" value="Yes"> Yes</label><label><input type="radio" name="cuyn1" value="No"> No</label></div><div class="yn"><span>Blog and news posts</span><label><input type="radio" name="cuyn2" value="Yes"> Yes</label><label><input type="radio" name="cuyn2" value="No"> No</label></div><div class="yn"><span>Products and prices</span><label><input type="radio" name="cuyn3" value="Yes"> Yes</label><label><input type="radio" name="cuyn3" value="No"> No</label></div><div class="yn"><span>Customer list and orders</span><label><input type="radio" name="cuyn4" value="Yes"> Yes</label><label><input type="radio" name="cuyn4" value="No"> No</label></div><div class="yn"><span>Payments and billing</span><label><input type="radio" name="cuyn5" value="Yes"> Yes</label><label><input type="radio" name="cuyn5" value="No"> No</label></div><div class="yn"><span>Email accounts</span><label><input type="radio" name="cuyn6" value="Yes"> Yes</label><label><input type="radio" name="cuyn6" value="No"> No</label></div><div class="yn"><span>Domain and DNS settings</span><label><input type="radio" name="cuyn7" value="Yes"> Yes</label><label><input type="radio" name="cuyn7" value="No"> No</label></div><div class="yn"><span>Remote access to my computer (screen share)</span><label><input type="radio" name="cuyn8" value="Yes"> Yes</label><label><input type="radio" name="cuyn8" value="No"> No</label></div></div><div class="field" style="margin-top:10px"><label for="cunoother">Anything else to stay out of?</label><input id="cunoother" type="text" placeholder="For example: the members area"></div><p class="note">Screen sharing only starts when you click Allow on your own screen, and you can end it any time.</p></fieldset>
+</div>
+
+<div class="steps glass" id="careup-steps" tabindex="-1">
+<h3>How to add MUIR TECH to your website</h3>
+<p>Invite this email as a user. It lets us work on your site without your password, and you can remove us any time. If your site lets you pick a limited role or turn off certain areas, do that for anything you marked No above.</p>
+<div class="em"><code id="cumail">muirtech.admin@pm.me</code><button type="button" class="key k1" id="cucopy">Copy our email</button></div>
+<ol id="cusite"><li>Pick what your website is built on, above, to see the steps.</li></ol>
+<h3 style="margin-top:16px">Your web address (domain)</h3>
+<ol id="cudomst"><li>Pick where you bought your web address, above, to see the steps.</li></ol>
+<p class="note">Not sure, or stuck? Skip it. We'll walk you through it on a quick call or screen share.</p>
+</div>
+
+<div class="job glass">
+<div class="who">
+<div class="field"><label for="cun">Your name</label><input id="cun" type="text" autocomplete="name"></div>
+<div class="field"><label for="cue">Email</label><input id="cue" type="email" autocomplete="email"></div>
+<div class="field"><label for="cup">Phone</label><input id="cup" type="tel" autocomplete="tel"></div>
+<div class="field"><label for="cub">Business name</label><input id="cub" type="text" autocomplete="organization"></div>
+<input id="cuhp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+</div>
+<div class="desc field"><label for="cum">Anything we should know?</label><textarea id="cum" spellcheck="true" placeholder="For example: the site is slow, the contact form stopped working, I want my hours updated every season."></textarea></div>
+<div class="opts" style="margin:6px 0 10px"><label><input type="checkbox" id="cudone"> I've added MUIR TECH as a user (or I'll do it later)</label></div>
+<div class="send">
+<button class="b3d" type="button" id="cusend"><span>Sign up for care</span></button>
+<p class="err" id="cuerr" role="alert" hidden>Please add your name and an email or phone number.</p>
+<p id="cuok" role="status" hidden style="margin:0;font-size:19px"></p>
+</div>
+</div>
+<script>
+(function(){var $=function(i){return document.getElementById(i)},E='muirtech.admin@pm.me';
+var S={'WordPress':['Sign in to your site\'s dashboard (your web address followed by /wp-admin).','Click Users, then Add New User.','Paste our email, give a username like muirtech, and set the Role to Administrator.','Click Add New User. We get an email to finish.'],
+'Squarespace':['Sign in to Squarespace and open your site.','Go to Settings, then Permissions & Ownership.','Click Invite Contributor and paste our email.','Choose Administrator, then click Invite.'],
+'Wix':['Sign in to Wix and open your site\'s Dashboard.','Go to Settings, then Roles & Permissions.','Click Invite People and paste our email.','Choose Admin (Co-Owner), then click Send Invite.'],
+'Shopify':['Sign in to your Shopify admin.','Go to Settings, then Users (Users and permissions).','Click Add users and paste our email.','Turn on only the areas you marked Yes above, then click Send invite.'],
+'GoDaddy Website Builder':['Sign in to GoDaddy.','Click your name at the top right, then Account Settings, then Delegate Access.','Click Invite to Access, add the name MUIR TECH and paste our email.','Choose Products, Domains & Purchase, then click Invite.'],
+'Something else':['Look for Users, Team, Permissions or Contributors in your site\'s settings.','Invite our email with admin (full) access.','Stuck? Tell us below and we\'ll help on a quick call.'],
+'Not sure':['No problem. Send the form and we\'ll find out together on a quick call.']};
+var D={'GoDaddy':['Sign in to GoDaddy.','Click your name at the top right, then Account Settings, then Delegate Access.','Click Invite to Access, add the name MUIR TECH and paste our email.','Choose Products & Domains, then click Invite.'],
+'Cloudflare':['Sign in to Cloudflare.','Go to Manage Account, then Members.','Click Invite, paste our email and choose Administrator.','Click Continue to summary, then Invite.'],
+'Namecheap':['Sign in to Namecheap.','Go to Profile, then Sharing & Transfer.','Click Add New Share, paste our email and pick your domain.','Give access to DNS settings, then save.'],
+'Squarespace Domains (was Google Domains)':['Sign in at domains.squarespace.com.','Open your domain, then Permissions.','Click Add User and paste our email.','Choose Administrator and save.'],
+'Same place as my website':['Nothing extra to do. The website steps above cover it.'],
+'Something else':['Look for Users, Sharing or Delegate Access in your account.','Invite our email so we can manage the domain settings.'],
+'Not sure':['No problem. We can find it together on a quick call.']};
+function fill(ol,arr,def){ol.innerHTML='';(arr||[def]).forEach(function(s){var li=document.createElement('li');li.textContent=s;ol.appendChild(li)})}
+$('cuplat').addEventListener('change',function(){fill($('cusite'),S[this.value],'Pick what your website is built on, above, to see the steps.')});
+$('cudom').addEventListener('change',function(){fill($('cudomst'),D[this.value],'Pick where you bought your web address, above, to see the steps.')});
+$('cucopy').addEventListener('click',function(){var b=this;try{navigator.clipboard.writeText(E).then(function(){b.textContent='Copied'})}catch(e){}});
+if(location.hash==='#careup-steps'){setTimeout(function(){$('careup-steps').scrollIntoView({block:'start'})},300)}
+$('cusend').addEventListener('click',function(){var n=$('cun').value.trim(),em=$('cue').value.trim(),ph=$('cup').value.trim();
+if(!n||(!/^\S+@\S+\.\S+$/.test(em)&&ph.replace(/\D/g,'').length<10)){$('cuerr').hidden=false;return}$('cuerr').hidden=true;
+var pl=(document.querySelector('input[name=cuplan]:checked')||{}).value||'Not sure yet',b=this;b.disabled=true;
+var A={level:'Website care · '+pl,form:'Website care sign-up',plan:pl,website:$('cuweb').value.trim(),built_on:$('cuplat').value,domain_at:$('cudom').value,account_email:$('cuacct').value.trim(),added_muir_tech:$('cudone').checked?'Yes':'Not yet',access:[].slice.call(document.querySelectorAll('#careup .yn')).map(function(r){var c=r.querySelector('input:checked');return r.querySelector('span').textContent+': '+(c?c.value:'Not answered')}),stay_out_other:$('cunoother').value.trim()};
+fetch('/api/quote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({service:'Websites',name:n,email:em,phone:ph,business:$('cub').value.trim(),answers:A,message:$('cum').value.trim(),website:$('cuhp').value})}).then(function(r){return r.json()}).then(function(j){b.disabled=false;if(j&&j.ok){$('cuok').hidden=false;$('cuok').textContent='Thanks! We got it. Sign in to your MUIR TECH account with this email to follow your care plan, and we\'ll be in touch soon.'}else{$('cuerr').hidden=false;$('cuerr').textContent=(j&&j.error)||'Something went wrong. Please text (603) 600-2843.'}}).catch(function(){b.disabled=false;$('cuerr').hidden=false;$('cuerr').textContent='Something went wrong. Please text (603) 600-2843.'})});
+})();
+</script>
+</section>
+
 
 <section id="why" class="sec" aria-labelledby="why-h">
 <h2 id="why-h">Why go <span class="it">custom?</span></h2>
