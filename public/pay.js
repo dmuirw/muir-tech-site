@@ -89,4 +89,9 @@ function addBtn(){
  call.parentNode.insertBefore(p,call.nextSibling);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addBtn);else addBtn();
+/* 12-01-2026: menu buttons take you straight to the page content */
+function jumpMain(){var m=document.getElementById('main')||document.querySelector('main');if(!m)return;var y=m.getBoundingClientRect().top+window.pageYOffset-8;var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:y,behavior:rm?'auto':'smooth'})}
+function hookJump(){[].forEach.call(document.querySelectorAll('header [role=tab]'),function(t){t.addEventListener('click',function(){setTimeout(jumpMain,80)})});var same=false;try{same=!!document.referrer&&new URL(document.referrer).host===location.host}catch(e){}if(same&&(location.pathname!=='/'||location.hash))setTimeout(jumpMain,200)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hookJump);else hookJump();
+
 })();
