@@ -94,6 +94,6 @@
 /* 11-27-2026: the top logo sits on no colored band, so in the Light look it switches to the dark-letter logo */
 (function(){
   var img=document.querySelector('header .hdrlogo'),sel=document.getElementById('theme');if(!img)return;
-  function upd(){var light=sel&&sel.value==='light';img.src=light?'assets/muirtech-lockup-light-silver.png':'assets/muirtech-lockup-dark-silver.png'}
+  function upd(){var light=sel&&sel.value==='light';img.src=light?'assets/muirtech-lockup-light.png':'assets/muirtech-lockup-dark.png'}
   if(sel){sel.addEventListener('change',upd);setTimeout(upd,300)}upd();
 })();
