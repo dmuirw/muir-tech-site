@@ -88,7 +88,7 @@ async function sendText(env, to, body) {
 }
 async function alertOwner(env, subject, text) {
   const to = env.OWNER_EMAIL || 'muirtechnh@gmail.com';
-  await Promise.all([sendEmail(env, to, subject, text, '<pre style="font:15px/1.5 system-ui,sans-serif;white-space:pre-wrap">' + esc(text) + '</pre>'),
+  await Promise.all([env.DB ? pushTo(env, owners(env), 'MUIR Tech', subject, '/admin') : null, sendEmail(env, to, subject, text, '<pre style="font:15px/1.5 system-ui,sans-serif;white-space:pre-wrap">' + esc(text) + '</pre>'),
     env.OWNER_PHONE ? sendText(env, env.OWNER_PHONE, 'MUIR Tech: ' + text.slice(0, 300)) : null]);
 }
 
@@ -213,7 +213,7 @@ async function auth(path, req, env, url) {
 }
 
 // ---------- the customer's own space ----------
-const KINDS = ['Computer repair', 'Upgrade or new build', 'Wi-Fi or network', 'Printer or devices', 'Audio or studio setup', 'Website', 'Logo', 'Security cameras', 'AI coaching', 'Shipping', 'Something else'];
+const KINDS = ['Remote help', 'Computer repair', 'Upgrade or new build', 'Wi-Fi or network', 'Printer or devices', 'Audio or studio setup', 'Website', 'Logo', 'Security cameras', 'AI coaching', 'Shipping', 'Something else'];
 async function notifyCustomer(env, email, text, projectTitle) {
   const u = await env.DB.prepare('SELECT phone, notify FROM users WHERE email=?').bind(email).first() || {};
   const where = projectTitle ? ' about "' + projectTitle + '"' : '';
@@ -223,6 +223,7 @@ async function notifyCustomer(env, email, text, projectTitle) {
   if (u.notify !== 'text' && !noEmail) tasks.push(sendEmail(env, email, 'New message from MUIR Tech' + where, `MUIR Tech sent you a message${where}:\n\n${text}\n\nSee it and reply: ${link}`,
     `<div style="font:16px/1.5 system-ui,sans-serif"><p>MUIR Tech sent you a message${esc(where)}:</p><blockquote style="border-left:3px solid #C3AF75;margin:0;padding:6px 12px">${esc(text).replace(/\n/g, '<br>')}</blockquote><p><a href="${link}">See it and reply</a></p></div>`));
   if ((u.notify === 'text' || u.notify === 'both' || noEmail) && u.phone) tasks.push(sendText(env, u.phone, 'MUIR Tech' + where + ': ' + text.slice(0, 400) + ' — reply at muirtechco.com/account'));
+  tasks.push(pushTo(env, [email], 'MUIR Tech' + where, text, '/account'));
   await Promise.all(tasks);
 }
 async function portal(path, req, env) {
@@ -239,6 +240,21 @@ async function portal(path, req, env) {
     return json({ ok: true, user: u, projects, messages, quotes, timers, now: Date.now(), kinds: KINDS, textOn: textOn(env), owner: owners(env).includes(email) });
   }
   let d; try { d = await req.json(); } catch { return bad('Bad request'); }
+  if (path === '/api/portal/delete') {
+    if (d.confirm !== 'DELETE') return bad('Type DELETE to confirm.');
+    if (owners(env).includes(email)) return bad('The owner account cannot be deleted here.');
+    await qensure(env); const gone = 'deleted-' + (await sha('del|' + email + Date.now())).slice(0, 16) + '@deleted.muirtech.net';
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM sessions WHERE email=?').bind(email),
+      env.DB.prepare('DELETE FROM devices WHERE email=?').bind(email),
+      env.DB.prepare('DELETE FROM messages WHERE email=?').bind(email),
+      env.DB.prepare('DELETE FROM photos WHERE project_id IN (SELECT id FROM projects WHERE email=?)').bind(email),
+      env.DB.prepare("UPDATE projects SET email=?, details='', extra=NULL WHERE email=?").bind(gone, email),
+      env.DB.prepare('DELETE FROM users WHERE email=?').bind(email),
+    ]);
+    await alertOwner(env, 'A customer deleted their account', 'A customer deleted their MUIR Tech account in the app or on the website. Their messages, photos and contact details were removed; job numbers and bills stay for your records without their name.');
+    return new Response(JSON.stringify({ ok: true }), { headers: { 'content-type': 'application/json', 'set-cookie': 'mt_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax' } });
+  }
   if (path === '/api/portal/profile') {
     const notify = ['email', 'text', 'both'].includes(d.notify) ? d.notify : 'email';
     const phone = clean(d.phone, 30);
@@ -334,6 +350,9 @@ async function qensure(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_sessions (h TEXT PRIMARY KEY, exp INTEGER)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_tries (ip TEXT, t INTEGER)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS photos (id INTEGER PRIMARY KEY AUTOINCREMENT, project_id INTEGER, data TEXT, created INTEGER)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS bookings (slot TEXT PRIMARY KEY, project_id INTEGER, mode TEXT, created INTEGER)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS devices (token TEXT PRIMARY KEY, email TEXT, platform TEXT, created INTEGER, updated INTEGER)'),
   ]);
   try { await env.DB.prepare('ALTER TABLE projects ADD COLUMN extra TEXT').run(); } catch {}
   // Starting owner password, set by Claude at David's request. To reset it for him, change ADMIN_SEED (new version + salt:hash).
@@ -434,28 +453,94 @@ async function qbExport(env, url) {
   });
   return new Response(csv(rows), { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="MUIR TECH ${no} ${kind === 'estimate' ? 'ESTIMATE' : 'INVOICE'}.csv"`, 'cache-control': 'no-store' } });
 }
+
+// ---------- booking ----------
+const BOOK_DEFAULT = { days: [1, 2, 3, 4, 5, 6], start: '09:00', end: '17:00', len: 60, lead: 12, ahead: 21, blocked: [], remote: true, onsite: true };
+async function bookSet(env) { try { const v = JSON.parse(await getSet(env, 'booking') || 'null'); if (v && Array.isArray(v.days)) return Object.assign({}, BOOK_DEFAULT, v); } catch {} return BOOK_DEFAULT; }
+function etParts(ms) { const f = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'short' }); const o = {}; f.formatToParts(new Date(ms)).forEach((p) => { o[p.type] = p.value; }); return o; }
+function etToMs(day, hm) { // day YYYY-MM-DD, hm HH:MM in New York time -> UTC ms
+  const [y, mo, d] = day.split('-').map(Number), [h, mi] = hm.split(':').map(Number); let guess = Date.UTC(y, mo - 1, d, h + 5, mi);
+  for (let i = 0; i < 2; i++) { const p = etParts(guess); const asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute); guess += Date.UTC(y, mo - 1, d, h, mi) - asUtc; } return guess; }
+async function openSlots(env, mode) {
+  const b = await bookSet(env); if (mode === 'remote' ? !b.remote : !b.onsite) return [];
+  const taken = new Set((await env.DB.prepare('SELECT slot FROM bookings').all()).results.map((r) => r.slot));
+  const now = Date.now(), out = []; const [sh, sm] = b.start.split(':').map(Number), [eh, em] = b.end.split(':').map(Number);
+  for (let i = 0; i <= Math.min(60, b.ahead || 21); i++) {
+    const p = etParts(now + i * 864e5), day = `${p.year}-${p.month}-${p.day}`, dow = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday);
+    if (!b.days.includes(dow) || (b.blocked || []).includes(day)) continue;
+    for (let m = sh * 60 + sm; m + b.len <= eh * 60 + em; m += b.len) {
+      const hm = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'), key = day + 'T' + hm;
+      if (taken.has(key) || etToMs(day, hm) < now + (b.lead || 0) * 36e5) continue; out.push(key);
+    }
+  }
+  return out;
+}
+function slotLabel(k) { if (!k) return ''; const [d, t] = k.split('T'); const ms = etToMs(d, t); return new Date(ms).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' (Eastern)'; }
+
+// ---------- phone alerts (app push) ----------
+function pemBytes(pem) { return Uint8Array.from(atob(String(pem).replace(/-----[^-]+-----/g, '').replace(/\s+/g, '')), (c) => c.charCodeAt(0)); }
+async function signJwt(header, claims, keyPem, alg) {
+  const enc = (o) => b64u(new TextEncoder().encode(JSON.stringify(o))), data = enc(header) + '.' + enc(claims);
+  const key = await crypto.subtle.importKey('pkcs8', pemBytes(keyPem), alg === 'ES256' ? { name: 'ECDSA', namedCurve: 'P-256' } : { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign(alg === 'ES256' ? { name: 'ECDSA', hash: 'SHA-256' } : 'RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(data));
+  return data + '.' + b64u(new Uint8Array(sig));
+}
+let apnsJwt = null, apnsAt = 0, fcmTok = null, fcmAt = 0;
+async function pushApple(env, token, title, body, url) {
+  if (!env.APNS_KEY || !env.APNS_KEY_ID || !env.APNS_TEAM_ID) return false;
+  if (!apnsJwt || Date.now() - apnsAt > 40 * 60e3) { apnsJwt = await signJwt({ alg: 'ES256', kid: env.APNS_KEY_ID }, { iss: env.APNS_TEAM_ID, iat: Math.floor(Date.now() / 1000) }, env.APNS_KEY, 'ES256'); apnsAt = Date.now(); }
+  const host = env.APNS_SANDBOX ? 'api.sandbox.push.apple.com' : 'api.push.apple.com';
+  const r = await fetch(`https://${host}/3/device/${token}`, { method: 'POST', headers: { authorization: 'bearer ' + apnsJwt, 'apns-topic': env.APNS_TOPIC || 'net.muirtech.app', 'apns-push-type': 'alert' },
+    body: JSON.stringify({ aps: { alert: { title, body }, sound: 'default' }, url }) });
+  return r.status;
+}
+async function pushGoogle(env, token, title, body, url) {
+  if (!env.FCM_SA) return false; let sa; try { sa = JSON.parse(env.FCM_SA); } catch { return false; }
+  if (!fcmTok || Date.now() - fcmAt > 50 * 60e3) {
+    const now = Math.floor(Date.now() / 1000);
+    const a = await signJwt({ alg: 'RS256', typ: 'JWT' }, { iss: sa.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }, sa.private_key, 'RS256');
+    const t = await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: a }) })).json();
+    fcmTok = t.access_token; fcmAt = Date.now(); }
+  const r = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, { method: 'POST', headers: { authorization: 'Bearer ' + fcmTok, 'content-type': 'application/json' },
+    body: JSON.stringify({ message: { token, notification: { title, body }, data: { url: url || '/' }, android: { priority: 'high' } } }) });
+  return r.status;
+}
+async function pushTo(env, emails, title, body, url) {
+  try {
+    emails = [...new Set(emails.filter(Boolean))]; if (!emails.length) return;
+    const rows = (await env.DB.prepare('SELECT token, platform FROM devices WHERE email IN (' + emails.map(() => '?').join(',') + ')').bind(...emails).all()).results;
+    await Promise.all(rows.map(async (d) => { const st = d.platform === 'ios' ? await pushApple(env, d.token, title, body.slice(0, 180), url) : await pushGoogle(env, d.token, title, body.slice(0, 180), url);
+      if (st === 410 || st === 404 || st === 400) await env.DB.prepare('DELETE FROM devices WHERE token=?').bind(d.token).run(); }));
+  } catch (e) {}
+}
 async function quoteRequest(req, env) {
   if (!env.DB) return bad('Please call (603) 600-2843 for now.', 503);
   await qensure(env);
   const b = await req.json().catch(() => ({})); if (b.website) return json({ ok: true });
   const name = clean(b.name, 100), email = clean(b.email, 190).toLowerCase(), phone = clean(b.phone, 30), address = clean(b.address, 200), date = clean(b.date, 40), biz = clean(b.business, 120);
-  const service = ['Websites', 'Logos', 'Security cameras'].includes(b.service) ? b.service : 'Something else';
+  const service = ['Websites', 'Logos', 'Security cameras', 'Tech help', 'Remote help'].includes(b.service) ? b.service : 'Something else';
+  const mode = b.mode === 'remote' || service === 'Remote help' ? 'remote' : 'onsite';
+  let slot = clean(b.slot, 20); if (slot && !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(slot)) slot = '';
+  if (slot && !(await openSlots(env, mode)).includes(slot)) return bad('Sorry, that time was just taken. Please pick another time.', 409);
+  const photos = (Array.isArray(b.photos) ? b.photos : []).slice(0, 3).filter((x) => typeof x === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(x) && x.length < 1400000);
   if (!name || (!okEmail(email) && phone.replace(/\D/g, '').length < 10)) return bad('Please add your name and an email or phone number.');
   const ip = await sha('ip|' + ipOf(req)), now = Date.now();
   const n = await env.DB.prepare("SELECT COUNT(*) c FROM sends WHERE ip=? AND email='quote' AND t>?").bind(ip, now - 3600e3).first();
   if (n && n.c >= 6) return bad('Too many requests. Please call or text (603) 600-2843.', 429);
   await env.DB.prepare("INSERT INTO sends (email, ip, t) VALUES ('quote', ?, ?)").bind(ip, now).run();
-  const answers = {}; Object.entries(b.answers || {}).slice(0, 30).forEach(([k, v]) => { answers[clean(k, 40)] = Array.isArray(v) ? v.slice(0, 20).map((x) => clean(x, 120)) : clean(v, 600); });
+  const answers = {}; Object.entries(b.answers || {}).slice(0, 60).forEach(([k, v]) => { answers[clean(k, 40)] = Array.isArray(v) ? v.slice(0, 40).map((x) => clean(x, 120)) : clean(v, 600); });
   const who = okEmail(email) ? email : 'phone-' + phone.replace(/\D/g, '') + '@no-email.muirtech.net';
   await env.DB.prepare('INSERT OR IGNORE INTO users (email, created, last_in, notify) VALUES (?,?,0,\'email\')').bind(who, now).run();
   await env.DB.prepare("UPDATE users SET name=COALESCE(NULLIF(name,''),?), phone=COALESCE(NULLIF(phone,''),?), address=COALESCE(NULLIF(address,''),?) WHERE email=?").bind(name, phone, address, who).run();
-  const kind = service === 'Websites' ? 'Website' : service === 'Something else' ? 'Something else' : service === 'Logos' ? 'Logo' : 'Security cameras';
+  const kind = service === 'Websites' ? 'Website' : service === 'Something else' ? 'Something else' : service === 'Logos' ? 'Logo' : service === 'Tech help' ? (clean(b.topic, 40) || 'Computer help') : service === 'Remote help' ? 'Remote help' : 'Security cameras';
   const lvl = answers.level ? ' · ' + (Array.isArray(answers.level) ? answers.level.join(', ') : answers.level) : '';
-  const title = (service === 'Something else' ? 'Quote request' : service + ' quote') + lvl;
-  const extra = JSON.stringify({ name, email: okEmail(email) ? email : '', phone, address, date, business: biz, service, answers, message: clean(b.message, 3000) });
+  const title = slot ? (mode === 'remote' ? 'Remote help' : kind) + ' · ' + slotLabel(slot).replace(' (Eastern)', '') : (service === 'Something else' ? 'Quote request' : service + ' quote') + lvl;
+  const extra = JSON.stringify({ name, email: okEmail(email) ? email : '', phone, address, date: slot ? slotLabel(slot) : date, business: biz, service, mode, slot, topic: clean(b.topic, 60), answers, message: clean(b.message, 3000), photos: photos.length });
   const details = clean(b.message, 3000);
   const r = await env.DB.prepare('INSERT INTO projects (email, title, kind, status, details, created, updated, extra) VALUES (?,?,?,?,?,?,?,?)').bind(who, title.slice(0, 100), kind, 'New request', details, now, now, extra).run();
   const id = r.meta && r.meta.last_row_id;
+  if (slot) { try { await env.DB.prepare('INSERT INTO bookings (slot, project_id, mode, created) VALUES (?,?,?,?)').bind(slot, id, mode, now).run(); } catch (e) { await env.DB.prepare("UPDATE projects SET details=? WHERE id=?").bind('(Time was taken at the same moment, please call to reschedule) ' + details, id).run(); } }
+  for (const ph of photos) await env.DB.prepare('INSERT INTO photos (project_id, data, created) VALUES (?,?,?)').bind(id, ph, now).run();
   const lines = draftLines(service, answers, await pricebook(env));
   await env.DB.prepare('INSERT INTO quotes (project_id, lines, status, notes, updated) VALUES (?,?,?,?,?)').bind(id, JSON.stringify(lines), 'draft', '', now).run();
   const ans = Object.entries(answers).map(([k, v]) => k + ': ' + (Array.isArray(v) ? v.join(', ') : v)).join('\n');
@@ -478,6 +563,8 @@ async function timerAct(env, pid, action, plan, by) {
   await env.DB.prepare('UPDATE projects SET updated=? WHERE id=?').bind(now, pid).run();
   const timers = (await env.DB.prepare('SELECT id, project_id, plan_min, started, stopped, start_by, stop_by FROM timers WHERE project_id=? ORDER BY id').bind(pid).all()).results;
   return json({ ok: true, timers, now });
+  await alertOwner(env, 'New quote request ' + pnum(id) + ': ' + title, `${pnum(id)} · ${title}\n\nName: ${name}\nEmail: ${email || '-'}\nPhone: ${phone || '-'}\nAddress: ${address || '-'}\n${slot ? 'Booked time: ' + slotLabel(slot) + (mode === 'remote' ? ' · REMOTE' : '') : 'Best date: ' + (date || '-')}${photos.length ? '\nPhotos: ' + photos.length : ''}${biz ? '\nBusiness: ' + biz : ''}\n\n${ans}\n\n${details}\n\nA draft quote is ready to price: https://muirtech.net/admin`);
+  return json({ ok: true, number: pnum(id), when: slot ? slotLabel(slot) : '' });
 }
 
 // ---------- David's view ----------
@@ -487,6 +574,11 @@ async function admin(path, req, env) {
   await qensure(env);
   if (!(await adminUnlocked(env, req))) return json({ ok: false, locked: true, error: 'Enter your owner password.' }, 401);
   if (path === '/api/admin/export') return qbExport(env, new URL(req.url));
+  if (path === '/api/admin/photo') {
+    const r = await env.DB.prepare('SELECT data FROM photos WHERE id=?').bind(+new URL(req.url).searchParams.get('id') || 0).first();
+    if (!r) return bad('Not found', 404); const m = /^data:(image\/\w+);base64,(.*)$/.exec(r.data); if (!m) return bad('Bad photo', 500);
+    return new Response(Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0)), { headers: { 'content-type': m[1], 'cache-control': 'private, max-age=86400' } });
+  }
   if (path === '/api/admin' && req.method === 'GET') {
     const users = (await env.DB.prepare('SELECT email, name, phone, notify, address, created, last_in FROM users ORDER BY last_in DESC LIMIT 1000').all()).results;
     const projects = (await env.DB.prepare('SELECT id, email, title, kind, status, details, created, updated, extra FROM projects ORDER BY updated DESC LIMIT 2000').all()).results;
@@ -494,6 +586,9 @@ async function admin(path, req, env) {
     const quotes = (await env.DB.prepare('SELECT project_id, lines, status, notes, updated FROM quotes').all()).results;
     const timers = (await env.DB.prepare('SELECT id, project_id, plan_min, started, stopped, start_by, stop_by FROM timers ORDER BY id DESC LIMIT 5000').all()).results;
     return json({ ok: true, me: email, users, projects, messages, quotes, timers, now: Date.now(), pricebook: await pricebook(env), catalog: await catalog(env), emailOn: emailOn(env), textOn: textOn(env) });
+    const photos = (await env.DB.prepare('SELECT id, project_id FROM photos ORDER BY id').all()).results;
+    const bookings = (await env.DB.prepare('SELECT slot, project_id, mode FROM bookings ORDER BY slot').all()).results;
+    return json({ ok: true, me: email, users, projects, messages, quotes, photos, bookings, booking: await bookSet(env), pricebook: await pricebook(env), catalog: await catalog(env), emailOn: emailOn(env), textOn: textOn(env), pushOn: !!(env.APNS_KEY || env.FCM_SA) });
   }
   let d; try { d = await req.json(); } catch { return bad('Bad request'); }
   const cust = String(d.email || '').toLowerCase().trim();
@@ -518,6 +613,22 @@ async function admin(path, req, env) {
     await env.DB.prepare('INSERT INTO quotes (project_id, lines, status, notes, updated) VALUES (?,?,?,?,?) ON CONFLICT(project_id) DO UPDATE SET lines=excluded.lines, status=excluded.status, notes=excluded.notes, updated=excluded.updated').bind(pid, JSON.stringify(lines), st, clean(d.notes, 2000), now).run();
     await env.DB.prepare('UPDATE projects SET updated=? WHERE id=?').bind(now, pid).run();
     if (d.tell && st !== 'draft' && (!old || old.status !== st)) { const t = totals(lines); await notifyCustomer(env, p.email, (st === 'sent' ? 'Your quote ' : st === 'invoiced' ? 'Your bill ' : 'Your quote ') + pnum(pid) + ' for "' + p.title + '" is ready: $' + t.t.toFixed(2) + '. See it in your account.', p.title); }
+    return json({ ok: true });
+  }
+  if (path === '/api/admin/booking') {
+    const v = d.booking || {}; const hm = (x, def) => /^\d\d:\d\d$/.test(x || '') ? x : def;
+    const b = { days: (Array.isArray(v.days) ? v.days : []).map(Number).filter((x) => x >= 0 && x <= 6), start: hm(v.start, '09:00'), end: hm(v.end, '17:00'), len: Math.min(240, Math.max(15, +v.len || 60)), lead: Math.min(168, Math.max(0, +v.lead || 0)), ahead: Math.min(60, Math.max(1, +v.ahead || 21)),
+      blocked: (Array.isArray(v.blocked) ? v.blocked : []).filter((x) => /^\d{4}-\d\d-\d\d$/.test(x)).slice(0, 200), remote: !!v.remote, onsite: !!v.onsite };
+    await putSet(env, 'booking', JSON.stringify(b)); return json({ ok: true, booking: b });
+  }
+  if (path === '/api/admin/unbook') { await env.DB.prepare('DELETE FROM bookings WHERE slot=?').bind(clean(d.slot, 20)).run(); return json({ ok: true }); }
+  if (path === '/api/admin/checklist') {
+    const id = +d.id; const row = id && await env.DB.prepare('SELECT extra FROM projects WHERE id=?').bind(id).first();
+    if (!row) return json({ ok: false, error: 'Job not found.' });
+    let x = {}; try { x = JSON.parse(row.extra || '{}') || {}; } catch {}
+    const o = {}; Object.entries(d.owner || {}).slice(0, 40).forEach(([k, v]) => { o[clean(k, 40)] = Array.isArray(v) ? v.slice(0, 30).map((y) => clean(y, 120)) : clean(v, 600); });
+    x.owner = o; x.ownerNotes = clean(d.notes, 3000);
+    await env.DB.prepare('UPDATE projects SET extra=?, updated=? WHERE id=?').bind(JSON.stringify(x), Date.now(), id).run();
     return json({ ok: true });
   }
   if (path === '/api/admin/catalog') {
@@ -588,6 +699,14 @@ export default {
         if (!ok) return Response.json({ ok: false, error: 'Email is not going through right now. Please call or text (603) 600-2843.' }, { status: 502 });
         return Response.json({ ok: true });
       } catch (e) { return Response.json({ ok: false, error: 'Something went wrong. Please call or text (603) 600-2843.' }, { status: 500 }); }
+    }
+    if (path === '/api/slots') { if (!env.DB) return Response.json({ ok: true, slots: [] }); try { await qensure(env); const mode = url.searchParams.get('mode') === 'remote' ? 'remote' : 'onsite'; return Response.json({ ok: true, slots: await openSlots(env, mode) }, { headers: { 'cache-control': 'no-store' } }); } catch (e) { return bad('Could not load times.', 500); } }
+    if (path === '/api/push/register' && req.method === 'POST') {
+      if (!env.DB) return bad('Not ready', 503);
+      try { await qensure(env); const b = await req.json().catch(() => ({})); const tok = clean(b.token, 300), plat = b.platform === 'ios' ? 'ios' : 'android';
+        if (!/^[\w:\-.]{20,300}$/.test(tok)) return bad('Bad token'); const email = await userOf(env, req) || null, now = Date.now();
+        await env.DB.prepare('INSERT INTO devices (token, email, platform, created, updated) VALUES (?,?,?,?,?) ON CONFLICT(token) DO UPDATE SET email=COALESCE(excluded.email, devices.email), platform=excluded.platform, updated=excluded.updated').bind(tok, email, plat, now, now).run();
+        return Response.json({ ok: true, linked: !!email }); } catch (e) { return bad('Something went wrong.', 500); }
     }
     if (path === '/api/quote' && req.method === 'POST') { try { return await quoteRequest(req, env); } catch (e) { return bad('Something went wrong. Please call (603) 600-2843.', 500); } }
     if (path.startsWith('/api/adminpw')) { if (!env.DB) return bad('Not ready', 503); try { return await adminPw(path, req, env); } catch (e) { return bad('Something went wrong.', 500); } }
