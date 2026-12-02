@@ -421,8 +421,8 @@ async function adminPw(path, req, env) {
   if (path === '/api/adminpw/lock') { await env.DB.prepare('DELETE FROM admin_sessions WHERE h=?').bind(await sha('a|' + cookie(req, 'mt_admin'))).run(); return json({ ok: true }, 200, { 'set-cookie': adminCookie('x', 0) }); }
   if (path === '/api/adminpw/forgot') {
     const code = six(); await putSet(env, 'admin_reset', JSON.stringify({ h: await sha('ar|' + code), exp: Date.now() + 15 * 60e3, tries: 0 }));
-    const to = env.OWNER_EMAIL || 'muirtechnh@gmail.com';
-    const ok = await sendEmail(env, to, 'MUIR Tech owner password reset code', 'Your reset code: ' + code + '\nIt works for 15 minutes. If you did not ask for this, ignore it.', '<p style="font:16px system-ui">Your MUIR Tech owner password reset code:</p><p style="font:700 34px monospace;letter-spacing:6px">' + code + '</p><p style="font:14px system-ui;color:#666">It works for 15 minutes. If you did not ask for this, ignore it.</p>');
+    const to = 'dave@muirtechco.com'; // David, 12-02-2026: passcode reset codes go here
+    const ok = await sendEmail(env, to, 'MUIR TECH owner passcode reset code', 'Your reset code: ' + code + '\nIt works for 15 minutes. If you did not ask for this, ignore it.', '<p style="font:16px system-ui">Your MUIR TECH owner passcode reset code:</p><p style="font:700 34px monospace;letter-spacing:6px">' + code + '</p><p style="font:14px system-ui;color:#666">It works for 15 minutes. If you did not ask for this, ignore it.</p>');
     return ok ? json({ ok: true, to }) : bad('The email did not go out. Try again in a minute.', 502);
   }
   if (path === '/api/adminpw/reset') {
