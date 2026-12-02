@@ -272,7 +272,8 @@ html:has(#theme option[value="light"]:checked) .nav a.l{color:var(--ink)}
 .mcomp textarea,.qbox textarea{flex:1;width:100%;min-width:0;border:1px solid rgba(195,175,117,.45)!important;background:rgba(0,0,0,.35)!important;color:#fff;border-radius:12px;box-sizing:border-box}
 .mcomp textarea:focus,.qbox textarea:focus{outline:none;border-color:#E9DCA8!important}
 .mcomp textarea,.qbox textarea{order:1}.mcomp .send{order:2}.mcomp .qrw,.qbox .qrw{order:3}.mcomp>select{order:4}
-</style><style id="mttoastcss">#mtToast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.85);z-index:9999;display:flex;flex-direction:column;align-items:center;gap:14px;background:rgba(5,12,15,.96);color:#fff;border:3px solid #C3AF75;border-radius:20px;padding:28px 40px 26px;font:700 26px/1.25 "MUIR Tech Display","Syne",sans-serif;letter-spacing:.05em;text-transform:uppercase;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 30px rgba(42,143,176,.35);max-width:88vw;opacity:0;transition:opacity .25s,transform .25s}#mtToast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}#mtToast .mtck{stroke-dasharray:80;stroke-dashoffset:80}#mtToast.show .mtck{animation:mtck .45s .15s ease-out forwards}@keyframes mtck{to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){#mtToast .mtck{stroke-dashoffset:0;animation:none}}</style></head>
+</style><style id="mttoastcss">#mtToast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.85);z-index:9999;display:flex;flex-direction:column;align-items:center;gap:14px;background:rgba(5,12,15,.96);color:#fff;border:3px solid #C3AF75;border-radius:20px;padding:28px 40px 26px;font:700 26px/1.25 "MUIR Tech Display","Syne",sans-serif;letter-spacing:.05em;text-transform:uppercase;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 30px rgba(42,143,176,.35);max-width:88vw;opacity:0;transition:opacity .25s,transform .25s}#mtToast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}#mtToast .mtck{stroke-dasharray:80;stroke-dashoffset:80}#mtToast.show .mtck{animation:mtck .45s .15s ease-out forwards}@keyframes mtck{to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){#mtToast .mtck{stroke-dashoffset:0;animation:none}}</style><style id="ajgold">#aDe,#aMs{border:3px solid #C3AF75!important;border-radius:16px;background:rgba(195,175,117,.10)!important;box-shadow:0 0 12px rgba(195,175,117,.25)}.mtapp,.mtapptip{display:none!important}</style>
+</head>
 <body>
 <div class="wrap">
 <a class="skip" href="#main">Skip to main content</a>
@@ -333,7 +334,8 @@ html:has(#theme option[value="light"]:checked) .nav a.l{color:var(--ink)}
 <div><label for="aSt">Status</label><input id="aSt" value="Scheduled"></div>
 <div class="wide"><label for="aDe">Details</label><textarea id="aDe" placeholder="What needs doing, where, parts, notes..."></textarea></div>
 <div class="wide"><label for="aMs">Message to the customer (optional)</label><textarea id="aMs" class="short" placeholder="Shows in their account and goes to their email, and by text if they chose texts."></textarea></div>
-<div class="wide row" style="margin:0"><button class="key k1" type="submit">Add job</button><span class="muted" style="font-size:16px;align-self:center">Click Add job to confirm your edits and save this job.</span><p class="msg" id="addMsg" hidden style="margin:0"></p></div>
+<p class="wide muted ajnote" style="font-size:16px;margin:0">Click Add job to confirm your edits and save this job.</p>
+<div class="wide row" style="margin:0"><button class="key k1" type="submit">Add job</button><p class="msg" id="addMsg" hidden style="margin:0"></p></div>
 </form></div>
 <div id="detail"><div class="glass pane"><p class="muted">Pick a customer on the left to see their jobs, quotes and messages.</p></div></div></div>
 </div></div>
