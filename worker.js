@@ -547,6 +547,12 @@ async function quoteRequest(req, env) {
   await env.DB.prepare('INSERT INTO quotes (project_id, lines, status, notes, updated) VALUES (?,?,?,?,?)').bind(id, JSON.stringify(lines), 'draft', '', now).run();
   const ans = Object.entries(answers).map(([k, v]) => k + ': ' + (Array.isArray(v) ? v.join(', ') : v)).join('\n');
   await alertOwner(env, 'New quote request ' + pnum(id) + ': ' + title, `${pnum(id)} · ${title}\n\nName: ${name}\nEmail: ${email || '-'}\nPhone: ${phone || '-'}\nAddress: ${address || '-'}\nBest date: ${date || '-'}${biz ? '\nBusiness: ' + biz : ''}\n\n${ans}\n\n${details}\n\nA draft quote is ready to price: https://muirtechco.com/admin`);
+  // 12-02-2026 (David): requests from the Beyond The Box QR page also send a copy to the store for their records; MUIR Tech handles all contact
+  if (answers.from === 'Beyond The Box QR') {
+    const pto = env.BTB_EMAIL || 'info@beyondthebox.ai';
+    const ptxt = `A customer at Beyond The Box asked MUIR Tech for help. This copy is for your records; MUIR Tech will contact them.\n\nRequest: ${pnum(id)}\nName: ${name}\nPhone: ${phone || '-'}\nEmail: ${email || '-'}\nHow: ${answers.how || '-'}\nProblems: ${Array.isArray(answers.problems) && answers.problems.length ? answers.problems.join(', ') : '-'}${slot ? '\nTime: ' + slotLabel(slot) : ''}\n\n${details}\n\nMUIR Tech · (603) 600-2843 · muirtechco.com`;
+    try { await sendEmail(env, pto, 'MUIR Tech request ' + pnum(id) + ' from your store', ptxt, '<pre style="font:15px/1.5 system-ui,sans-serif;white-space:pre-wrap">' + esc(ptxt) + '</pre>'); } catch (e) {}
+  }
   return json({ ok: true, number: pnum(id) });
 }
 
