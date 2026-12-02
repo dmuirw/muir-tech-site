@@ -298,7 +298,7 @@ html:has(#theme option[value="light"]:checked) .nav a.l{color:var(--ink)}
 .adm .job{border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:14px;margin:0 0 14px}
 .adm .job h3{margin:0 0 6px;font-size:19px}
 .adm .muted{color:var(--mut)}.adm .msg{font-weight:700;margin:8px 0 0}.adm .msg.bad{color:#ff8a7a}.adm .msg.good{color:#9be39b}
-.adm .stats{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 16px}.adm .stats div{padding:10px 14px;border:1px solid rgba(255,255,255,.3);border-radius:12px}.adm .stats b{display:block;font-size:26px}
+.adm .stats{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 16px}.adm .stats div,.adm .stats .stat{padding:10px 14px;border:1px solid rgba(255,255,255,.3);border-radius:12px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.adm .stats .stat:hover{border-color:#C3AF75}.adm .stats .stat:focus-visible{outline:3px solid #C3AF75;outline-offset:3px}.adm .stats b{display:block;font-size:26px}
 .adm [hidden]{display:none!important}
 </style>
 <p class="eyebrow">MUIR Tech · owner view</p><h1>Customers &amp; jobs</h1>
@@ -542,9 +542,14 @@ function vcf(text){var out=[];text.split(/END:VCARD/i).forEach(function(card){if
   if(/^FN/.test(k)&&!c.name)c.name=v;else if(/^N[;:]?/.test(k)&&!/^NOTE|^NICK/.test(k)&&!c.name){var p=v.split(';');c.name=((p[1]||'')+' '+(p[0]||'')).trim()}
   else if(/^(ITEM\d+\.)?EMAIL/.test(k)&&!c.email)c.email=v;else if(/^(ITEM\d+\.)?TEL/.test(k)&&!c.phone)c.phone=v;else if(/^(ITEM\d+\.)?ADR/.test(k)&&!c.address)c.address=v.split(';').filter(Boolean).join(', ')});
  if(c.email||c.phone)out.push(c)});return out}
+
+/* 12-02-2026: the Open jobs tile lists every job that isn't Done; tap one to open that customer at that job */
+function openJobs(){var box=$('detail');box.innerHTML='';var p=el('div','glass pane');p.appendChild(el('h2','','Open jobs'));var js=D.projects.filter(function(x){return x.status!=='Done'}).sort(function(a,b){return b.updated-a.updated});if(!js.length)p.appendChild(el('p','muted','No open jobs.'));
+ js.forEach(function(j){var u=D.users.filter(function(x){return x.email===j.email})[0];var b=el('button','cust');b.type='button';b.appendChild(el('b','',pnum(j.id)+' · '+j.title));b.appendChild(el('small','',(cname(u)||j.email)+' · '+j.status+' · '+when(j.updated)));b.onclick=function(){cur=j.email;render();detail();setTimeout(function(){var t=[].filter.call(document.querySelectorAll('#detail .job h3'),function(h){return h.textContent.indexOf(pnum(j.id)+' ')===0})[0];(t||$('detail')).scrollIntoView({behavior:'smooth',block:'start'})},50)};p.appendChild(b)});
+ box.appendChild(p);box.scrollIntoView({behavior:'smooth',block:'start'})}
 function render(){chatRender();var q=$('find').value.toLowerCase(),L=$('list');L.innerHTML='';
  var unread={};D.messages.forEach(function(m){if(m.sender==='customer'&&!m.seen_muir)unread[m.email]=(unread[m.email]||0)+1});
- var st=$('stats');st.innerHTML='';[['Customers',D.users.length],['Open jobs',D.projects.filter(function(p){return p.status!=='Done'}).length],['Unread messages',Object.keys(unread).reduce(function(a,k){return a+unread[k]},0)]].forEach(function(x){var d=el('div');d.appendChild(el('b','',x[1]));d.appendChild(document.createTextNode(x[0]));st.appendChild(d)});
+ var st=$('stats');st.innerHTML='';[['Customers',D.users.length],['Open jobs',D.projects.filter(function(p){return p.status!=='Done'}).length],['Unread messages',Object.keys(unread).reduce(function(a,k){return a+unread[k]},0)]].forEach(function(x,i){var d=el('button','stat');d.type='button';d.appendChild(el('b','',x[1]));d.appendChild(document.createTextNode(x[0]));d.onclick=[function(){$('find').value='';render();$('list').scrollIntoView({behavior:'smooth',block:'start'})},openJobs,function(){$('msgr').scrollIntoView({behavior:'smooth',block:'start'})}][i];st.appendChild(d)});
  D.users.slice().sort(function(a,b){return (unread[b.email]||0)-(unread[a.email]||0)}).filter(function(u){return !q||(u.email+' '+(u.name||'')).toLowerCase().indexOf(q)>=0}).forEach(function(u){var b=el('button','cust'+(u.email===cur?' on':''));b.type='button';b.appendChild(el('b','',u.name||u.email));b.appendChild(el('small','',u.email+(u.phone?' · '+u.phone:'')));if(unread[u.email])b.appendChild(el('span','dot',unread[u.email]));b.onclick=function(){cur=u.email;api('/api/admin/seen',{email:u.email});D.messages.forEach(function(m){if(m.email===u.email)m.seen_muir=1});render();detail()};L.appendChild(b)});
  if(cur)detail()}
 
