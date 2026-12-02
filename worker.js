@@ -1,7 +1,7 @@
 import { CATALOG_DEFAULT } from './catalog.js';
 // MUIR Tech worker: the website (static files in ./public) plus
 //  - /api/translate              Spanish/Portuguese -> English for the contact form (Workers AI)
-//  - /api/auth/*                 customer sign-in: Google, Apple, or a 6-digit code by email (no passwords)
+//  - /api/auth/*                 customer sign-in: Google, Apple, a 6-digit code by email, or email + 4-digit PIN (PIN made from an emailed link when a project starts; Forgot PIN emails a new link)
 //  - /api/portal/*               the customer's own space: profile, project folders, messages with MUIR Tech
 //  - /api/admin/*                David's view: every customer, project and message; add projects; reply
 // Data lives in the D1 database bound as DB (tables are created on first use).
@@ -54,6 +54,8 @@ async function ensure(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS messages_email ON messages (email)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS timers (id INTEGER PRIMARY KEY AUTOINCREMENT, project_id INTEGER, plan_min INTEGER, started INTEGER, stopped INTEGER, start_by TEXT, stop_by TEXT)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS timers_project ON timers (project_id)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS pins (email TEXT PRIMARY KEY, salt TEXT, h TEXT, tries INTEGER DEFAULT 0, lock INTEGER DEFAULT 0, set_at INTEGER)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS pinlinks (h TEXT PRIMARY KEY, email TEXT, exp INTEGER)'),
   ]);
   ready = true;
 }
@@ -90,6 +92,30 @@ async function alertOwner(env, subject, text) {
   const to = env.OWNER_EMAIL || 'dave@muirtechco.com';
   await Promise.all([env.DB ? pushTo(env, owners(env), 'MUIR Tech', subject, '/admin') : null, sendEmail(env, to, subject, text, '<pre style="font:15px/1.5 system-ui,sans-serif;white-space:pre-wrap">' + esc(text) + '</pre>'),
     env.OWNER_PHONE ? sendText(env, env.OWNER_PHONE, 'MUIR Tech: ' + text.slice(0, 300)) : null]);
+}
+
+// ---------- 4-digit PIN (David 12-02-2026): emailed link -> customer makes a PIN; can reset by email ----------
+const PIN_LINK_DAYS = 3, PIN_TRIES = 5, PIN_LOCK_MIN = 15;
+const realEmail = (e) => okEmail(e) && !/@no-email\.muirtech\.net$/.test(e);
+async function pinHash(pin, salt) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+  const b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('mtpin|' + salt), iterations: 100000 }, k, 256);
+  return b64u(new Uint8Array(b));
+}
+async function sendPinLink(env, email, reset) {
+  if (!realEmail(email) || !emailOn(env)) return false;
+  await ensure(env);
+  const t = token(24), now = Date.now();
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM pinlinks WHERE exp<? OR email=?').bind(now, email),
+    env.DB.prepare('INSERT INTO pinlinks (h, email, exp) VALUES (?,?,?)').bind(await sha('pl|' + t), email, now + PIN_LINK_DAYS * 86400e3),
+  ]);
+  const link = 'https://muirtechco.com/api/auth/pinlink?t=' + t;
+  const subj = reset ? 'Reset your MUIR Tech PIN' : 'Your MUIR Tech project has started';
+  const lead = reset ? 'Tap the button below to make a new 4-digit PIN.' : 'Your project with MUIR Tech has started. Tap the button below to make your own 4-digit PIN. You will use it with your email to see your project and message us.';
+  return sendEmail(env, email, subj,
+    `${lead}\n\n${link}\n\nThis link works for ${PIN_LINK_DAYS} days. If you did not expect this, you can ignore it.\n\nMUIR Tech · muirtechco.com`,
+    `<div style="font:17px/1.5 system-ui,sans-serif;max-width:520px"><p>${lead}</p><p><a href="${link}" style="display:inline-block;background:#C4AE74;color:#111418;font-weight:700;padding:14px 22px;border-radius:6px;text-decoration:none">Make my PIN</a></p><p style="color:#666;font-size:13px">This link works for ${PIN_LINK_DAYS} days. If you did not expect this, you can ignore it. · muirtechco.com</p></div>`);
 }
 
 // ---------- sign-in ----------
@@ -132,7 +158,57 @@ async function appleSecret(env) {
 async function auth(path, req, env, url) {
   if (path === '/api/auth/me') {
     const email = await userOf(env, req);
-    return json({ ok: true, email, owner: !!email && owners(env).includes(email), google: googleOn(env), apple: appleOn(env), emailCode: emailOn(env) });
+    const hasPin = email ? !!(await env.DB.prepare('SELECT 1 FROM pins WHERE email=?').bind(email).first()) : false;
+    return json({ ok: true, email, hasPin, owner: !!email && owners(env).includes(email), google: googleOn(env), apple: appleOn(env), emailCode: emailOn(env) });
+  }
+  if (path === '/api/auth/pinlink') {
+    await ensure(env);
+    const t = url.searchParams.get('t') || '', h = await sha('pl|' + t);
+    const r = await env.DB.prepare('SELECT email, exp FROM pinlinks WHERE h=?').bind(h).first();
+    if (!r || r.exp < Date.now()) return back('/account', 'pinlink');
+    await env.DB.prepare('DELETE FROM pinlinks WHERE h=?').bind(h).run();
+    return finish(env, r.email, '/account?setpin=1', false);
+  }
+  if (path === '/api/auth/pin' && req.method === 'POST') {
+    let d; try { d = await req.json(); } catch { return bad('Bad request'); }
+    const email = String(d.email || '').trim().toLowerCase(), pin = String(d.pin || '').replace(/\D/g, '');
+    if (!okEmail(email) || pin.length !== 4) return bad('Type your email and your 4-digit PIN.');
+    await ensure(env);
+    const now = Date.now(), ih = await sha('ip|' + ipOf(req));
+    const c = await env.DB.prepare("SELECT COUNT(*) n FROM sends WHERE email='pinfail' AND ip=? AND t>?").bind(ih, now - 3600e3).first();
+    if ((c.n || 0) >= 20) return bad('Too many tries. Please wait a while, or use Forgot PIN.', 429);
+    const r = await env.DB.prepare('SELECT salt, h, tries, lock FROM pins WHERE email=?').bind(email).first();
+    if (r && r.lock > now) return bad('Too many wrong tries. Wait ' + Math.ceil((r.lock - now) / 60000) + ' minutes, or tap Forgot PIN.', 429);
+    if (!r || r.h !== await pinHash(pin, r.salt)) {
+      await env.DB.prepare("INSERT INTO sends (email, ip, t) VALUES ('pinfail', ?, ?)").bind(ih, now).run();
+      if (r) { const n = (r.tries || 0) + 1; await env.DB.prepare('UPDATE pins SET tries=?, lock=? WHERE email=?').bind(n >= PIN_TRIES ? 0 : n, n >= PIN_TRIES ? now + PIN_LOCK_MIN * 60e3 : 0, email).run(); }
+      return bad(r ? 'That PIN is not right. Try again, or tap Forgot PIN.' : 'No PIN is set up for that email yet. Tap Forgot PIN to make one.');
+    }
+    await env.DB.prepare('UPDATE pins SET tries=0, lock=0 WHERE email=?').bind(email).run();
+    return finish(env, email, d.ret, true);
+  }
+  if (path === '/api/auth/pin/set' && req.method === 'POST') {
+    const email = await userOf(env, req); if (!email) return bad('Please sign in first.', 401);
+    let d; try { d = await req.json(); } catch { return bad('Bad request'); }
+    const pin = String(d.pin || '').replace(/\D/g, '');
+    if (pin.length !== 4) return bad('Your PIN needs to be 4 numbers.');
+    if (/^(\d)\1{3}$/.test(pin) || ['1234', '4321', '0123', '9876'].includes(pin)) return bad('That PIN is too easy to guess. Please pick another.');
+    const salt = token(16);
+    await env.DB.prepare('INSERT OR REPLACE INTO pins (email, salt, h, tries, lock, set_at) VALUES (?,?,?,0,0,?)').bind(email, salt, await pinHash(pin, salt), Date.now()).run();
+    return json({ ok: true });
+  }
+  if (path === '/api/auth/pin/forgot' && req.method === 'POST') {
+    let d; try { d = await req.json(); } catch { return bad('Bad request'); }
+    const email = String(d.email || '').trim().toLowerCase();
+    if (!okEmail(email)) return bad('Please type a full email address.');
+    await ensure(env);
+    const now = Date.now(), ih = await sha('ip|' + ipOf(req));
+    const c = await env.DB.prepare('SELECT SUM(email=?) e, SUM(ip=?) i FROM sends WHERE t>?').bind(email, ih, now - 3600e3).first();
+    if ((c.e || 0) >= 5 || (c.i || 0) >= 20) return bad('Too many emails asked for. Please wait a little and try again.', 429);
+    await env.DB.prepare('INSERT INTO sends (email, ip, t) VALUES (?,?,?)').bind(email, ih, now).run();
+    const known = await env.DB.prepare('SELECT 1 FROM users WHERE email=?').bind(email).first();
+    if (known) await sendPinLink(env, email, true);
+    return json({ ok: true });
   }
   if (path === '/api/auth/out' && req.method === 'POST') {
     const s = cookie(req, 'mt_session'); if (s) { await ensure(env); await env.DB.prepare('DELETE FROM sessions WHERE h=?').bind(await sha('s|' + s)).run(); }
@@ -610,8 +686,10 @@ async function admin(path, req, env) {
   if (path === '/api/admin/project') {
     const now = Date.now(), title = clean(d.title, 100);
     if (d.id) {
+      const was = await env.DB.prepare('SELECT email, status FROM projects WHERE id=?').bind(Number(d.id)).first();
       await env.DB.prepare('UPDATE projects SET title=COALESCE(NULLIF(?,\'\'),title), status=COALESCE(NULLIF(?,\'\'),status), details=COALESCE(?,details), updated=? WHERE id=?').bind(title, clean(d.status, 40), d.details == null ? null : clean(d.details, 4000), now, Number(d.id)).run();
       if (d.status) { const p = await env.DB.prepare('SELECT email, title FROM projects WHERE id=?').bind(Number(d.id)).first(); if (p && d.tell) await notifyCustomer(env, p.email, 'Your job "' + p.title + '" is now: ' + clean(d.status, 40), p.title); }
+      if (was && was.status === 'New request' && d.status && clean(d.status, 40) !== 'New request' && realEmail(was.email) && !(await env.DB.prepare('SELECT 1 FROM pins WHERE email=?').bind(was.email).first())) await sendPinLink(env, was.email, false).catch(() => {});
       return json({ ok: true });
     }
     if (!okEmail(cust) || title.length < 2) return bad('Customer email and a job name are needed.');
