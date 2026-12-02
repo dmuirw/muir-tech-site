@@ -96,7 +96,7 @@ $('#hsend').addEventListener('click',function(){
   var txt='MUIR Tech website question from '+n+' ('+c+'): '+en+(lang!=='en'?' [Original, '+LNAME[lang]+': '+qs+']':'');
   var box=$('#hlinks');box.innerHTML='';
   var a1=document.createElement('a');a1.className='key k1';a1.href='sms:+16036002843?&body='+encodeURIComponent(txt);a1.textContent=BTN[lang][0];
-  var a2=document.createElement('a');a2.className='key k2';a2.href='mailto:muirtechnh@gmail.com?subject='+encodeURIComponent('Website question from '+n)+'&body='+encodeURIComponent(txt);a2.textContent=BTN[lang][1];
+  var a2=document.createElement('a');a2.className='key k2';a2.href='mailto:dave@muirtechco.com?subject='+encodeURIComponent('Website question from '+n)+'&body='+encodeURIComponent(txt);a2.textContent=BTN[lang][1];
   box.appendChild(a1);box.appendChild(a2);box.hidden=false;hs.hidden=true;hs.disabled=false;
   chat.push({cls:'bot',text:UI[lang].sent});renderChat();});});
 

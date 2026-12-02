@@ -370,7 +370,7 @@ if($('#wu').value.trim())L.push('Current site: '+$('#wu').value.trim());
 if($('#wm').value.trim())L.push('','Job: '+$('#wm').value.trim());
 var b=L.join('\n');
 $('#wtext').href='sms:+16036002843?&body='+encodeURIComponent(b);
-$('#wmail').href='mailto:muirtechnh@gmail.com?subject='+encodeURIComponent('Website request from '+name)+'&body='+encodeURIComponent(b);
+$('#wmail').href='mailto:dave@muirtechco.com?subject='+encodeURIComponent('Website request from '+name)+'&body='+encodeURIComponent(b);
 $('#wok').hidden=false;$('#wout').hidden=false;$('#wtext').focus();
 });
 })();
@@ -393,7 +393,7 @@ function signIn(me){show('vIn');var p=$('provs');p.innerHTML='';var ret=encodeUR
  if(me.google){var g=document.createElement('a');g.className='prov g';g.href='/api/auth/google/start?ret='+ret;g.innerHTML=G+'Continue with Google';p.appendChild(g)}
  if(me.apple){var a=document.createElement('a');a.className='prov a';a.href='/api/auth/apple/start?ret='+ret;a.innerHTML=A+'Continue with Apple';p.appendChild(a)}
  $('orTxt').hidden=!p.children.length||!me.emailCode;$('fEmail').hidden=!me.emailCode;
- if(!p.children.length&&!me.emailCode)say('inMsg','Customer sign-in is almost ready. Please call (603) 600-2843 or email muirtechnh@gmail.com for now.');
+ if(!p.children.length&&!me.emailCode)say('inMsg','Customer sign-in is almost ready. Please call (603) 600-2843 or email dave@muirtechco.com for now.');
  var e=Q.get('signin');if(e)say('inMsg',ERR[e]||'Sign-in did not work. Please try again.')}
 $('fEmail').onsubmit=function(ev){ev.preventDefault();var b=$('bSend'),em=$('em').value.trim();b.disabled=true;say('inMsg','');
  api('/api/auth/start',{email:em,ret:Q.get('ret')==='/admin'?'/admin':'/account'}).then(function(r){b.disabled=false;if(!r.ok)return say('inMsg',r.error);$('emShow').textContent=em;$('fEmail').hidden=true;$('fCode').hidden=false;$('cd').focus()})};
