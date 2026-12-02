@@ -9,7 +9,7 @@
 
   var css=''+
   '.mtabs{width:100%;margin:4px 0 2px;padding:10px 0 14px;display:flex;flex-wrap:wrap;gap:16px 12px;justify-content:flex-start}.mtabs .mtab{flex:1 1 auto}'+
-  '@media (min-width:1000px){.mtabs.mtabs{grid-template-columns:repeat(7,minmax(0,1fr))!important;column-gap:10px;row-gap:4px!important}.mtabs .mtab{grid-row:2;min-width:0;font-size:clamp(12px,1.15vw,15px);letter-spacing:.05em;white-space:normal;text-align:center;line-height:1.1}.mtabs .mtab.mtab-login{grid-row:1;grid-column:7}.mtabs .mtab.mtab-cams{grid-row:1;grid-column:5}.mtabs .mtab.mtab-logos{grid-row:1;grid-column:6}.mtabs .mtab.mtab-print{grid-row:1;grid-column:4}.mtabs{display:grid;grid-template-columns:repeat(8,auto);justify-content:stretch}.mtabs .mtab{padding-left:4px;padding-right:4px}}'+
+  '@media (min-width:1000px){.mtabs.mtabs{grid-template-columns:repeat(8,minmax(0,1fr))!important;column-gap:10px;row-gap:4px!important}.mtabs .mtab{grid-row:2;min-width:0;font-size:clamp(12px,1.15vw,15px);letter-spacing:.05em;white-space:normal;text-align:center;line-height:1.1}.mtabs .mtab.mtab-login{grid-row:1;grid-column:8}.mtabs .mtab.mtab-cams{grid-row:1;grid-column:6}.mtabs .mtab.mtab-logos{grid-row:1;grid-column:7}.mtabs .mtab.mtab-print{grid-row:2}.mtabs{display:grid;grid-template-columns:repeat(8,auto);justify-content:stretch}.mtabs .mtab{padding-left:4px;padding-right:4px}}'+
   /* glass keycap (design #5): the real Recraft keycap picture, stretched sideways to fit each word */
   '.mtab{position:relative;display:inline-flex;align-items:flex-start;justify-content:center;font-family:"MUIR Tech Display","Syne",sans-serif;font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;'+
    'color:#D9C68C;text-decoration:none;white-space:nowrap;cursor:pointer;height:74px;padding:0 26px;box-sizing:border-box;background:none;'+
@@ -97,4 +97,45 @@
   var img=document.querySelector('header .hdrlogo'),sel=document.getElementById('theme');if(!img)return;
   function upd(){var light=sel&&sel.value==='light';img.src=light?'assets/muirtech-lockup-light.png':'assets/muirtech-lockup-dark.png'}
   if(sel){sel.addEventListener('change',upd);setTimeout(upd,300)}upd();
+})();
+/* 12-02-2026 (David): the screen color chooser and the language sit together on the right; the three languages are one dropdown button */
+(function(){
+  function go(){
+    var hdr=document.querySelector('header.nav'); if(!hdr||document.getElementById('mtPrefs'))return;
+    var th=hdr.querySelector('.theme'), lg=hdr.querySelector('.langs');
+    if(!th&&!lg)return;
+    var box=document.createElement('div'); box.id='mtPrefs';
+    if(th)box.appendChild(th);
+    if(lg){
+      var sel=document.createElement('select'); sel.id='mtLang'; sel.setAttribute('aria-label','Language');
+      [].forEach.call(lg.querySelectorAll('button'),function(b){var o=document.createElement('option');o.value=b.getAttribute('data-lang');o.textContent=b.textContent;o.lang=o.value;if(b.getAttribute('aria-pressed')==='true')o.selected=true;sel.appendChild(o)});
+      sel.addEventListener('change',function(){var b=lg.querySelector('button[data-lang="'+sel.value+'"]');if(b)b.click()});
+      new MutationObserver(function(){var p=lg.querySelector('button[aria-pressed="true"]');if(p&&sel.value!==p.getAttribute('data-lang'))sel.value=p.getAttribute('data-lang')}).observe(lg,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+      lg.style.display='none'; box.appendChild(lg);
+      var w=document.createElement('div');w.className='theme mtLangWrap';w.appendChild(sel);box.appendChild(w);
+    }
+    if(getComputedStyle(hdr).position==='static')hdr.style.position='relative';
+    hdr.appendChild(box);
+    var st=document.createElement('style');st.id='mtPrefsCss';
+    st.textContent='#mtPrefs{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-left:auto}'+
+      '#mtPrefs .theme select,#mtLang{width:150px!important;min-width:0!important;min-height:44px!important}'+
+      '#mtPrefs .theme select,#mtLang{padding-left:10px!important;padding-right:34px!important;background-position:right 8px center!important;background-size:20px 20px!important}'+
+      '#mtLang{font:inherit;font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px}'+
+      '@media (min-width:1000px){#mtPrefs{position:absolute;top:22px;right:24px;flex-direction:column;align-items:stretch;gap:8px}}'+
+      '@media (max-width:999px){#mtPrefs{margin-left:auto}#mtPrefs .theme select,#mtLang{width:128px!important}}';
+    document.head.appendChild(st);
+    /* if the logo leaves no room at the top right, the two dropdowns sit side by side in the gap of the first button row */
+    function place(){box.style.removeProperty('top');box.style.removeProperty('left');box.style.removeProperty('right');box.style.removeProperty('flex-direction');
+      var ctl=hdr.querySelector('.hdrctl');[].forEach.call(box.querySelectorAll('select'),function(x){x.style.removeProperty('width')});
+      if(innerWidth<1000){if(ctl&&box.parentNode!==ctl)ctl.appendChild(box);return}else if(box.parentNode!==hdr)hdr.appendChild(box);
+      var hr=hdr.getBoundingClientRect(),lg2=hdr.querySelector('.hdrlogo'),br=box.getBoundingClientRect();
+      if(!lg2||hr.right-lg2.getBoundingClientRect().right>=br.width+40)return;
+      var pay=[].filter.call(hdr.querySelectorAll('a,button'),function(e){return /^\s*pay\s*$/i.test(e.textContent)&&e.offsetWidth})[0],cam=hdr.querySelector('.mtab-cams');if(!pay||!cam)return;
+      var pr=pay.getBoundingClientRect(),cr=cam.getBoundingClientRect();box.style.setProperty('flex-direction','row','important');[].forEach.call(box.querySelectorAll('select'),function(x){x.style.setProperty('width',Math.max(96,Math.min(150,(cr.left-pr.right-26)/2))+'px','important')});var b2=box.getBoundingClientRect();
+      box.style.setProperty('top',(pr.top-hr.top+(pr.height-b2.height)/2)+'px','important');box.style.setProperty('right','auto','important');box.style.setProperty('left',((pr.right+cr.left)/2-hr.left-b2.width/2)+'px','important')}
+    place();addEventListener('resize',place);addEventListener('load',place);setTimeout(place,800);
+    /* the language dropdown gets the same gold arrow as the screen color one */
+    var ts=th&&th.querySelector('select'); if(ts){var c=getComputedStyle(ts);var sl=document.getElementById('mtLang');if(sl){['background-image','background-repeat','background-color','-webkit-appearance','appearance'].forEach(function(p){sl.style.setProperty(p,c.getPropertyValue(p),'important')})}}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
