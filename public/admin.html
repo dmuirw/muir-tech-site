@@ -500,9 +500,9 @@ function pbEditor(){var p=el('div','glass pane');p.appendChild(el('h2','','Price
 function gate(){var g=$('gate');g.hidden=false;$('aBody').hidden=true;api('/api/adminpw/status').then(function(s){
  if(!s.ok){g.innerHTML='';var p=el('p','msg bad',(s.error||'Owner sign-in needed.')+' ');var a=el('a','','Sign in');a.href='/account?ret=/admin';p.appendChild(a);g.appendChild(p);return}
  if(s.unlocked)return load();
- g.innerHTML='';var f=el('form','glass pane gatef');f.appendChild(el('h2','',s.has?'Owner password':'Set your owner password'));if(!s.has)f.appendChild(el('p','muted','First time here: pick a password of at least 4 characters. Only you can unlock this page, even when you are signed in.'));
- var pw=el('input');pw.type='password';pw.autocomplete=s.has?'current-password':'new-password';pw.placeholder='Password';pw.setAttribute('aria-label','Password');f.appendChild(pw);
- var r=el('div','row');var b=el('button','key k1',s.has?'Unlock':'Set password');b.type='submit';r.appendChild(b);var fg;if(s.has){fg=el('button','key k2','Forgot password');fg.type='button';r.appendChild(fg)}f.appendChild(r);var m=el('p','msg');m.hidden=true;f.appendChild(m);g.appendChild(f);pw.focus();
+ g.innerHTML='';var f=el('form','glass pane gatef');f.appendChild(el('h2','',s.has?'Owner passcode':'Set your owner passcode'));if(!s.has)f.appendChild(el('p','muted','First time here: pick a passcode of at least 6 characters.'));
+ var pw=el('input');pw.type='password';pw.autocomplete=s.has?'current-password':'new-password';pw.placeholder='Passcode';pw.setAttribute('aria-label','Passcode');f.appendChild(pw);
+ var r=el('div','row');var b=el('button','key k1',s.has?'Unlock':'Set password');b.type='submit';r.appendChild(b);var fg;if(s.has){fg=el('button','key k2','Forgot passcode');fg.type='button';r.appendChild(fg)}f.appendChild(r);var m=el('p','msg');m.hidden=true;f.appendChild(m);g.appendChild(f);pw.focus();
  function say(t,ok){m.hidden=false;m.className='msg '+(ok?'good':'bad');m.textContent=t}
  f.onsubmit=function(e){e.preventDefault();b.disabled=true;api(s.has?'/api/adminpw/unlock':'/api/adminpw/set',{password:pw.value}).then(function(x){b.disabled=false;if(!x.ok)return say(x.error);g.hidden=true;load()})};
  if(fg)fg.onclick=function(){fg.disabled=true;api('/api/adminpw/forgot',{}).then(function(x){fg.disabled=false;if(!x.ok)return say(x.error);
