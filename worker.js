@@ -10,12 +10,12 @@ import { CATALOG_DEFAULT } from './catalog.js';
 //   APPLE_SERVICE_ID, APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY  Continue with Apple
 //   RESEND_API_KEY  (or an EMAIL send binding)                     sign-in codes + "you have a new message" emails
 //   TWILIO_SID, TWILIO_TOKEN, TWILIO_FROM                          text messages
-//   OWNER_EMAIL (default muirtechnh@gmail.com), OWNER_PHONE         where new-message alerts go
-//   OWNER_EMAILS  extra sign-in emails that open the admin view (dmuirw@gmail.com and muirtechnh@gmail.com always do)
+//   OWNER_EMAIL (default dave@muirtechco.com), OWNER_PHONE         where new-message alerts go
+//   OWNER_EMAILS  extra sign-in emails that open the admin view (dmuirw@gmail.com and dave@muirtechco.com always do)
 
 const LANGS = { es: 'spanish', pt: 'portuguese' };
 const DAYS = 60, CODE_MIN = 15;
-const OWNERS = ['dmuirw@gmail.com', 'muirtechnh@gmail.com'];
+const OWNERS = ['dmuirw@gmail.com', 'dave@muirtechco.com'];
 const FROM = 'MUIR Tech <hello@muirtech.net>';
 
 // ---------- helpers ----------
@@ -72,7 +72,7 @@ async function sendEmail(env, to, subject, text, html) {
         body: JSON.stringify({ from: env.EMAIL_FROM || FROM, to: [to], subject, text, html }) });
       return r.ok;
     }
-    if (env.EMAIL && env.EMAIL.send) { await env.EMAIL.send({ to, from: { email: 'hello@muirtech.net', name: 'MUIR Tech' }, replyTo: 'muirtechnh@gmail.com', subject, text, html }); return true; }
+    if (env.EMAIL && env.EMAIL.send) { await env.EMAIL.send({ to, from: { email: 'hello@muirtech.net', name: 'MUIR Tech' }, replyTo: 'dave@muirtechco.com', subject, text, html }); return true; }
   } catch (e) { console.log('email failed', e && (e.code || e.message)); }
   return false;
 }
@@ -87,7 +87,7 @@ async function sendText(env, to, body) {
   } catch (e) { return false; }
 }
 async function alertOwner(env, subject, text) {
-  const to = env.OWNER_EMAIL || 'muirtechnh@gmail.com';
+  const to = env.OWNER_EMAIL || 'dave@muirtechco.com';
   await Promise.all([env.DB ? pushTo(env, owners(env), 'MUIR Tech', subject, '/admin') : null, sendEmail(env, to, subject, text, '<pre style="font:15px/1.5 system-ui,sans-serif;white-space:pre-wrap">' + esc(text) + '</pre>'),
     env.OWNER_PHONE ? sendText(env, env.OWNER_PHONE, 'MUIR Tech: ' + text.slice(0, 300)) : null]);
 }
@@ -701,7 +701,7 @@ export default {
           await env.DB.prepare("INSERT INTO sends (email, ip, t) VALUES ('contact', ?, ?)").bind(ip, now).run();
         }
         const text = 'New message from the MUIR Tech website\n\nName: ' + (name || '-') + '\nPhone or email: ' + (contact || '-') + '\nTopic: ' + (topic || '-') + '\n\n' + (msg || '(no message)');
-        const to = env.OWNER_EMAIL || 'muirtechnh@gmail.com';
+        const to = env.OWNER_EMAIL || 'dave@muirtechco.com';
         const ok = await sendEmail(env, to, 'Website message' + (name ? ' from ' + name : ''), text, '<pre style="font:15px/1.5 system-ui,sans-serif;white-space:pre-wrap">' + esc(text) + '</pre>');
         if (!ok) return Response.json({ ok: false, error: 'Email is not going through right now. Please call or text (603) 600-2843.' }, { status: 502 });
         return Response.json({ ok: true });
