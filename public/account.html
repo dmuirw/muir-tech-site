@@ -294,8 +294,10 @@ html:has(#theme option[value="light"]:checked) .nav a.l{color:var(--ink)}
 <div id="vIn" hidden>
 <p class="eyebrow">Customer sign-in</p>
 <h1>Your MUIR Tech space</h1>
-<p class="lead">Sign in to see your jobs, start a new one, and message us any time. No password needed.</p>
+<p class="lead">Sign in to see your jobs, start a new one, and message us any time. Use your email and 4-digit PIN, or get a code by email.</p>
 <div class="glass pane" style="max-width:520px">
+<form id="fPin"><h2 style="margin:0 0 8px;font-size:22px">Sign in with your PIN</h2><label for="pinEm">Your email</label><input id="pinEm" type="email" autocomplete="email" placeholder="you@example.com"><label for="pinIn">4-digit PIN</label><input id="pinIn" class="code pin4" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" placeholder="••••"><div class="row"><button class="b3d" type="submit" id="bPin"><span>Sign in</span></button><button class="back" type="button" id="bForgot">Forgot PIN?</button></div></form>
+<p class="or">or</p>
 <div id="provs"></div>
 <p class="or" id="orTxt">or use your email</p>
 <form id="fEmail"><label for="em">Your email</label><input id="em" type="email" autocomplete="email" required placeholder="you@example.com"><div class="row"><button class="b3d" type="submit" id="bSend"><span>Email me a code</span></button></div></form>
@@ -309,6 +311,9 @@ html:has(#theme option[value="light"]:checked) .nav a.l{color:var(--ink)}
 <div id="welcome" class="glass pane" hidden style="border-color:var(--gold)"><h2 style="margin:0 0 6px">Welcome to MUIR Tech</h2><p class="lead" style="margin:0">Your account is ready. Add your phone number below if you'd like text messages, then start your first job.</p></div>
 <p class="eyebrow">Your MUIR Tech space</p>
 <h1 id="hi">Hi there</h1>
+<div id="pinBox" class="glass pane" hidden style="border-color:var(--gold)"><h2 id="pinT" style="margin:0 0 6px">Make your 4-digit PIN</h2><p class="lead" id="pinL" style="margin:0 0 10px">Next time, sign in with your email and this PIN.</p>
+<form id="fSetPin"><div class="two"><div><label for="np1">New PIN</label><input id="np1" class="code pin4" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" placeholder="••••"></div><div><label for="np2">Type it again</label><input id="np2" class="code pin4" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" placeholder="••••"></div></div><div class="row"><button class="b3d" type="submit" id="bSetPin"><span>Save my PIN</span></button></div></form><p class="msg" id="pinMsg" role="status" hidden></p></div>
+<p style="margin:0 0 14px"><button class="back" type="button" id="bChgPin" hidden>Change my PIN</button></p>
 <div class="row" style="margin:0 0 18px"><button class="key k1" type="button" id="bNew">+ Start a new job</button><button class="key k2" type="button" id="bOut">Log out</button></div>
 
 <section class="glass pane" aria-labelledby="hJobs"><h2 id="hJobs">Your jobs</h2><div class="grid" id="folders"></div></section>
@@ -388,7 +393,7 @@ function when(ms){var d=new Date(ms);return d.toLocaleDateString(undefined,{mont
 var G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>';
 var A='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.7c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.2 1.1.1 2.3-.6 3-1.5z"/></svg>';
 var FOLDER='<svg class="ic" viewBox="0 0 34 28" aria-hidden="true"><path d="M2 5a3 3 0 0 1 3-3h8l3 3h13a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
-var ERR={'google-off':'Google sign-in is being switched on. Please use your email for now.','apple-off':'Apple sign-in is being switched on. Please use Google or your email for now.',expired:'That took too long. Please try again.',cancelled:'Sign-in was cancelled.',failed:'Sign-in did not work. Please try again.',noemail:'We could not get your email address. Please try another way.'};
+var ERR={'google-off':'Google sign-in is being switched on. Please use your email for now.','apple-off':'Apple sign-in is being switched on. Please use Google or your email for now.',expired:'That took too long. Please try again.',cancelled:'Sign-in was cancelled.',failed:'Sign-in did not work. Please try again.',noemail:'We could not get your email address. Please try another way.',pinlink:'That PIN link has expired or was already used. Tap Forgot PIN to get a new one.'};
 function signIn(me){show('vIn');var p=$('provs');p.innerHTML='';var ret=encodeURIComponent(Q.get('ret')==='/admin'?'/admin':'/account');
  if(me.google){var g=document.createElement('a');g.className='prov g';g.href='/api/auth/google/start?ret='+ret;g.innerHTML=G+'Continue with Google';p.appendChild(g)}
  if(me.apple){var a=document.createElement('a');a.className='prov a';a.href='/api/auth/apple/start?ret='+ret;a.innerHTML=A+'Continue with Apple';p.appendChild(a)}
@@ -435,5 +440,21 @@ load();
 </script>
 
 <script src="/pay.js?v=16" defer></script><script src="/timer.js?v=1" defer></script>
+<style>.pin4{letter-spacing:.5em;font-size:24px!important;max-width:180px}</style>
+<script>(function(){var $=function(i){return document.getElementById(i)};
+function post(p,b){return fetch(p,{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().catch(function(){return{ok:false,error:'Something went wrong. Please try again.'}})})}
+function msg(id,t,ok){var m=$(id);m.hidden=!t;m.textContent=t||'';m.className='msg '+(ok?'good':'bad')}
+document.querySelectorAll('.pin4').forEach(function(i){i.addEventListener('input',function(){i.value=i.value.replace(/\D/g,'').slice(0,4)})});
+$('pinIn').addEventListener('input',function(){if(this.value.length===4&&$('pinEm').value.trim())$('fPin').requestSubmit()});
+$('fPin').onsubmit=function(ev){ev.preventDefault();var b=$('bPin');if(b.disabled)return;b.disabled=true;msg('inMsg','');
+ post('/api/auth/pin',{email:$('pinEm').value.trim(),pin:$('pinIn').value}).then(function(r){b.disabled=false;if(!r.ok){$('pinIn').value='';return msg('inMsg',r.error)}location.href=r.go||'/account'})};
+$('bForgot').onclick=function(){var em=$('pinEm').value.trim();if(!em){msg('inMsg','Type your email first, then tap Forgot PIN.');$('pinEm').focus();return}
+ post('/api/auth/pin/forgot',{email:em}).then(function(r){msg('inMsg',r.ok?'If that email has a MUIR Tech account, we sent a link to make a new PIN. Check your email.':r.error,r.ok)})};
+function showPin(has,force){$('pinBox').hidden=!(force||!has);$('bChgPin').hidden=!has||force;$('pinT').textContent=has?'Change your PIN':'Make your 4-digit PIN'}
+$('bChgPin').onclick=function(){showPin(true,true);$('np1').focus()};
+$('fSetPin').onsubmit=function(ev){ev.preventDefault();var a=$('np1').value,c=$('np2').value;if(a.length!==4)return msg('pinMsg','Your PIN needs to be 4 numbers.');if(a!==c)return msg('pinMsg','The two PINs do not match. Please type them again.');
+ var b=$('bSetPin');b.disabled=true;post('/api/auth/pin/set',{pin:a}).then(function(r){b.disabled=false;if(!r.ok)return msg('pinMsg',r.error);$('np1').value=$('np2').value='';msg('pinMsg','Saved. Next time, sign in with your email and this PIN.',true);$('pinT').textContent='Your PIN is saved';$('bChgPin').hidden=false})};
+fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json()}).then(function(me){if(!me.email)return;var q=new URLSearchParams(location.search);showPin(me.hasPin,q.get('setpin')==='1');if(q.get('setpin')==='1')setTimeout(function(){$('np1').focus()},400)}).catch(function(){});
+})();</script>
 </body>
 </html>
