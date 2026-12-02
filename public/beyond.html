@@ -263,8 +263,9 @@ html:has(#theme option[value="light"]:checked) .nav a.l{color:var(--ink)}
 <h2 id="s1" class="qh">1. How can we reach you?</h2>
 <div class="who">
 <div class="field"><label for="bn">Your name</label><input id="bn" type="text" autocomplete="name"></div>
-<div class="field"><label for="bp">Phone</label><input id="bp" type="tel" autocomplete="tel"></div>
+<div class="field" id="baw"><label for="ba">Address (start typing, then tap yours)</label><div class="acw"><input id="ba" type="text" autocomplete="street-address" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="balist"><ul id="balist" class="aclist" role="listbox" hidden></ul></div></div>
 <div class="field"><label for="be">Email (optional)</label><input id="be" type="email" autocomplete="email"></div>
+<div class="field"><label for="bp">Phone</label><input id="bp" type="tel" autocomplete="tel"></div>
 <input id="bhp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
 </div>
 <button type="button" class="yn idk" id="idk" aria-pressed="false">I don't know what it is. I just want it fixed.</button>
@@ -308,7 +309,7 @@ html:has(#theme option[value="light"]:checked) .nav a.l{color:var(--ink)}
 <p class="muted" id="noslots" hidden>No open times right now. Send the form anyway and we'll call you to set a time.</p>
 </div>
 <p class="muted" id="dropnote" hidden>Bring it to Beyond The Box any time the store is open. We'll text you when it's ready.</p>
-<div class="who"><div class="field" id="baw"><label for="ba">Address for the home visit</label><input id="ba" type="text" autocomplete="street-address"></div></div>
+
 <div class="send">
 <button class="vkey" type="button" id="bsend" data-send><span class="vkey-top">Send</span></button>
 <p class="err" id="berr" role="alert" hidden>Please add your name and a phone number or email at the top.</p>
@@ -338,7 +339,7 @@ function load(){slot='';$('#days').innerHTML='';$('#times').innerHTML='';$('#nos
 function times(list){$('#times').innerHTML='';slot='';list.forEach(function(k){var b=document.createElement('button');b.type='button';b.className='time';b.setAttribute('role','radio');b.setAttribute('aria-checked','false');b.textContent=t12(k.slice(11));
  b.onclick=function(){[].forEach.call(document.querySelectorAll('.time'),function(x){x.setAttribute('aria-checked','false')});b.setAttribute('aria-checked','true');slot=k};$('#times').appendChild(b)})}
 function setHow(h){how=h;[].forEach.call(document.querySelectorAll('.opt'),function(o){o.setAttribute('aria-checked',o.dataset.how===h?'true':'false')});
- $('#baw').hidden=h!=='home';$('#sched').hidden=h==='drop';$('#dropnote').hidden=h!=='drop';
+ $('#sched').hidden=h==='drop';$('#dropnote').hidden=h!=='drop';
  $('#whenh').firstChild.textContent=h==='drop'?'4. Drop-off ':'4. Pick a day and time ';$('#whenh .tz').hidden=h==='drop';load()}
 [].forEach.call(document.querySelectorAll('.opt'),function(o){o.onclick=function(){picked=true;setHow(o.dataset.how)}});
 [].forEach.call(document.querySelectorAll('.yn:not(#idk)'),function(b){b.onclick=function(){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');$('#idk').setAttribute('aria-pressed','false')}});
@@ -350,7 +351,7 @@ setHow('home');[].forEach.call(document.querySelectorAll('.opt'),function(o){o.s
  var probs=[].map.call(document.querySelectorAll('.yn:not(#idk)[aria-pressed=true]'),function(b){return b.textContent});if($('#idk').getAttribute('aria-pressed')==='true')probs=["Doesn't know what's wrong"];
  var hl=picked?{home:'Home visit',drop:'Drop-off at Beyond The Box',remote:'Remote help'}[how]:'Not chosen (call to ask)';
  btn.disabled=true;ok.hidden=false;ok.style.color='';ok.textContent='Sending...';
- fetch('/api/quote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({service:how==='remote'?'Remote help':'Tech help',mode:mode(),topic:'Beyond The Box · '+hl,slot:how==='drop'?'':slot,name:name,email:em,phone:ph,address:how==='home'?$('#ba').value.trim():'',message:$('#bm').value.trim(),answers:{from:'Beyond The Box QR',how:hl,problems:probs},website:$('#bhp').value})})
+ fetch('/api/quote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({service:how==='remote'?'Remote help':'Tech help',mode:mode(),topic:'Beyond The Box · '+hl,slot:how==='drop'?'':slot,name:name,email:em,phone:ph,address:$('#ba').value.trim(),message:$('#bm').value.trim(),answers:{from:'Beyond The Box QR',how:hl,problems:probs},website:$('#bhp').value})})
  .then(function(r){return r.json()}).then(function(j){btn.disabled=false;
   if(j&&j.ok){ok.style.color='var(--gold)';ok.innerHTML='Thank you! Your number is '+j.number+(j.when?' for '+j.when:'')+'. MUIR Tech will call or text you soon.<br><span class="after">Like using apps? <a href="/account">Sign up for the MUIR TECH app</a> to follow your job and message us. Prefer not to? No problem. We will keep you posted by phone and give you a paper receipt.</span>';load()}
   else{ok.style.color='#ff8a8a';ok.textContent=(j&&j.error)||'Something went wrong. Please call (603) 600-2843.';if(j&&/taken/.test(j.error||''))load()}})
@@ -435,5 +436,30 @@ setHow('home');[].forEach.call(document.querySelectorAll('.opt'),function(o){o.s
 document.querySelectorAll('.vkey,.opt').forEach(function(el){el.addEventListener('pointerdown',function(){el.classList.add('down');clearTimeout(el._t)});
 ['pointerup','pointercancel','pointerleave'].forEach(function(ev){el.addEventListener(ev,function(){if(el.classList.contains('down'))press(el)})});
 el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')press(el)})})})();</script>
+<style id="accss">/* 12-02-2026 (David): address suggestions */
+.acw{position:relative;display:flex;flex-direction:column}.acw input{width:100%;box-sizing:border-box}
+.aclist{position:absolute;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;z-index:50;background:#0E1418;border:1px solid rgba(255,255,255,.35);border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.55)}
+.aclist li{padding:12px;border-radius:8px;cursor:pointer;font-size:16px;line-height:1.3;color:#F1F3F5}
+.aclist li small{display:block;color:#AEB6BD;font-size:14px}
+.aclist li:hover,.aclist li[aria-selected=true]{background:rgba(196,174,116,.22)}
+.aclist .acsrc{padding:4px 12px 6px;font-size:11px;color:#8A939B;cursor:default}
+</style>
+<script>(function(){var inp=document.getElementById('ba'),ul=document.getElementById('balist');if(!inp)return;var t,ctl,items=[],sel=-1;
+function close(){ul.hidden=true;inp.setAttribute('aria-expanded','false');sel=-1}
+function fmt(p){var a=[(p.housenumber?p.housenumber+' ':'')+(p.street||p.name||'')].filter(Boolean);var town=p.city||p.town||p.village||p.district||p.county||'';
+ var l1=a[0]||p.name||'';var l2=[town,(p.state||'')+(p.postcode?' '+p.postcode:'')].filter(function(x){return x&&x.trim()}).join(', ');return {l1:l1,l2:l2,full:[l1,l2].filter(Boolean).join(', ')}}
+function show(){ul.innerHTML='';items.forEach(function(it,i){var li=document.createElement('li');li.setAttribute('role','option');li.id='bao'+i;li.innerHTML='';var b=document.createElement('span');b.textContent=it.l1;var sm=document.createElement('small');sm.textContent=it.l2;li.appendChild(b);li.appendChild(sm);
+ li.addEventListener('pointerdown',function(e){e.preventDefault();pick(i)});ul.appendChild(li)});
+ var s=document.createElement('li');s.className='acsrc';s.setAttribute('aria-hidden','true');s.textContent='Map data \u00a9 OpenStreetMap';ul.appendChild(s);
+ ul.hidden=!items.length;inp.setAttribute('aria-expanded',items.length?'true':'false')}
+function pick(i){inp.value=items[i].full;close();inp.dispatchEvent(new Event('change',{bubbles:true}))}
+inp.addEventListener('input',function(){clearTimeout(t);var q=inp.value.trim();if(q.length<4){close();return}
+ t=setTimeout(function(){if(ctl)ctl.abort();ctl=new AbortController();
+  fetch('https://photon.komoot.io/api/?limit=8&lang=en&lat=43.58&lon=-71.21&q='+encodeURIComponent(q),{signal:ctl.signal}).then(function(r){return r.json()}).then(function(j){
+   var seen={};items=(j.features||[]).map(function(f){return f.properties}).filter(function(p){return p.countrycode==='US'&&(p.street||p.housenumber||p.type==='house')}).map(fmt).filter(function(x){if(seen[x.full])return false;seen[x.full]=1;return true}).slice(0,5);sel=-1;show()}).catch(function(){})},250)});
+inp.addEventListener('keydown',function(e){if(ul.hidden)return;var lis=ul.querySelectorAll('li[role=option]');
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+lis.length)%lis.length;lis.forEach(function(l,k){l.setAttribute('aria-selected',k===sel)});inp.setAttribute('aria-activedescendant','bao'+sel)}
+ else if(e.key==='Enter'&&sel>=0){e.preventDefault();pick(sel)}else if(e.key==='Escape')close()});
+inp.addEventListener('blur',function(){setTimeout(close,150)})})();</script>
 </body>
 </html>
