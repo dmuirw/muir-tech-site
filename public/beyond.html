@@ -246,7 +246,7 @@ html:has(#theme option[value="light"]:checked) .nav a.l{color:var(--ink)}
 <div class="wrap">
 <a class="skip" href="#main">Skip to main content</a>
 <header class="nav glass btbhead">
-<div class="btblogo" aria-label="Beyond The Box"><span class="b1">BEYOND</span><span class="b2">THE BOX</span><span class="b3">Wolfeboro, NH</span></div>
+<div class="btblogo"><img src="assets/beyondthebox-logo.png" alt="Beyond The Box" width="1126" height="750"></div>
 <span class="amp" aria-hidden="true">&amp;</span>
 <a href="/" aria-label="MUIR Tech home" class="mtlogo"><img src="assets/muirtech-lockup-dark.png" alt="MUIR Tech" width="642" height="120"></a>
 </header>
@@ -258,18 +258,21 @@ html:has(#theme option[value="light"]:checked) .nav a.l{color:var(--ink)}
 <p class="lead">Tell us what's going on. It takes about a minute, and we'll call or text you back.</p>
 </section>
 
-<section class="sec" aria-labelledby="hw">
+<section class="sec" aria-labelledby="s1">
 <div class="glass card">
-<h2 id="hw" class="qh">1. How would you like help?</h2>
-<div class="pick" role="radiogroup" aria-label="How would you like help">
-<button type="button" class="opt" role="radio" aria-checked="true" data-how="home"><b>Home visit</b><span>We come to you</span></button>
-<button type="button" class="opt" role="radio" aria-checked="false" data-how="drop"><b>Drop it off here</b><span>Leave it at Beyond The Box</span></button>
-<button type="button" class="opt" role="radio" aria-checked="false" data-how="remote"><b>Remote help</b><span>We connect to your computer</span></button>
+<h2 id="s1" class="qh">1. How can we reach you?</h2>
+<div class="who">
+<div class="field"><label for="bn">Your name</label><input id="bn" type="text" autocomplete="name"></div>
+<div class="field"><label for="bp">Phone</label><input id="bp" type="tel" autocomplete="tel"></div>
+<div class="field"><label for="be">Email (optional)</label><input id="be" type="email" autocomplete="email"></div>
+<input id="bhp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
 </div>
+<button type="button" class="yn idk" id="idk" aria-pressed="false">I don't know what it is. I just want it fixed.</button>
+<div class="send quick"><button class="b3d" type="button" data-send><span>Send</span></button><span class="muted">That's all we need. We'll call or text you.</span></div>
 </div>
 
 <div class="glass card">
-<h2 class="qh">2. What's wrong? <span class="qs">Tap all that apply</span></h2>
+<h2 class="qh">2. What's wrong? <span class="qs">Optional · tap all that apply</span></h2>
 <div class="probs" id="probs">
 <button type="button" class="yn" aria-pressed="false">Won't turn on</button>
 <button type="button" class="yn" aria-pressed="false">Running slow</button>
@@ -284,29 +287,31 @@ html:has(#theme option[value="light"]:checked) .nav a.l{color:var(--ink)}
 <button type="button" class="yn" aria-pressed="false">Security cameras</button>
 <button type="button" class="yn" aria-pressed="false">Something else</button>
 </div>
-<button type="button" class="idk" id="idk" aria-pressed="false">I don't know what's wrong</button>
 <div class="field desc"><label for="bm">Tell us more (optional)</label>
 <textarea id="bm" spellcheck="true" autocapitalize="sentences" placeholder="For example: my laptop is very slow and the printer stopped working."></textarea></div>
 </div>
 
+<div class="glass card">
+<h2 id="hw" class="qh">3. How would you like help? <span class="qs">Optional</span></h2>
+<div class="pick" role="radiogroup" aria-label="How would you like help">
+<button type="button" class="opt" role="radio" aria-checked="true" data-how="home" data-first><b>Home visit</b><span>We come to you</span></button>
+<button type="button" class="opt" role="radio" aria-checked="false" data-how="drop"><b>Drop it off here</b><span>Leave it at Beyond The Box</span></button>
+<button type="button" class="opt" role="radio" aria-checked="false" data-how="remote"><b>Remote help</b><span>We connect to your computer</span></button>
+</div>
+</div>
+
 <div class="glass card job">
-<h2 class="qh" id="whenh">3. Pick a day and time <span class="tz">(Eastern time)</span></h2>
+<h2 class="qh" id="whenh">4. Pick a day and time <span class="tz">(Eastern time, optional)</span></h2>
 <div id="sched">
 <div class="days" id="days" role="radiogroup" aria-label="Day"></div>
 <div class="times" id="times" role="radiogroup" aria-label="Time"></div>
 <p class="muted" id="noslots" hidden>No open times right now. Send the form anyway and we'll call you to set a time.</p>
 </div>
 <p class="muted" id="dropnote" hidden>Bring it to Beyond The Box any time the store is open. We'll text you when it's ready.</p>
-<div class="who">
-<div class="field"><label for="bn">Your name</label><input id="bn" type="text" autocomplete="name"></div>
-<div class="field"><label for="bp">Phone</label><input id="bp" type="tel" autocomplete="tel"></div>
-<div class="field"><label for="be">Email (optional)</label><input id="be" type="email" autocomplete="email"></div>
-<div class="field" id="baw"><label for="ba">Address for the home visit</label><input id="ba" type="text" autocomplete="street-address"></div>
-<input id="bhp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
-</div>
+<div class="who"><div class="field" id="baw"><label for="ba">Address for the home visit</label><input id="ba" type="text" autocomplete="street-address"></div></div>
 <div class="send">
-<button class="b3d" type="button" id="bsend"><span>Send</span></button>
-<p class="err" id="berr" role="alert" hidden>Please add your name and a phone number or email.</p>
+<button class="b3d" type="button" id="bsend" data-send><span>Send</span></button>
+<p class="err" id="berr" role="alert" hidden>Please add your name and a phone number or email at the top.</p>
 <p id="bok" role="status" hidden style="margin:0;font-size:19px"></p>
 </div>
 </div>
@@ -314,13 +319,13 @@ html:has(#theme option[value="light"]:checked) .nav a.l{color:var(--ink)}
 </main>
 
 <footer class="foot">
-<span>MUIR Tech &middot; (603) 600-2843 &middot; muirtechco.com</span>
+<span><a href="https://beyondthebox.ai">beyondthebox.ai</a> &middot; Beyond The Box &middot; 4 Center Street, Wolfeboro &middot; (603) 581-4580</span><span>MUIR Tech &middot; (603) 600-2843 &middot; muirtechco.com</span>
 <span><a href="/">Visit MUIR Tech</a></span>
 </footer>
 </div>
 <script>
 (function(){
-var $=function(s){return document.querySelector(s)},slot='',how='home';
+var $=function(s){return document.querySelector(s)},slot='',how='home',picked=false;
 function mode(){return how==='remote'?'remote':'onsite'}
 var DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function t12(hm){var h=+hm.slice(0,2),m=hm.slice(3);return (h%12||12)+(m==='00'?'':':'+m)+(h<12?' am':' pm')}
@@ -334,22 +339,22 @@ function times(list){$('#times').innerHTML='';slot='';list.forEach(function(k){v
  b.onclick=function(){[].forEach.call(document.querySelectorAll('.time'),function(x){x.setAttribute('aria-checked','false')});b.setAttribute('aria-checked','true');slot=k};$('#times').appendChild(b)})}
 function setHow(h){how=h;[].forEach.call(document.querySelectorAll('.opt'),function(o){o.setAttribute('aria-checked',o.dataset.how===h?'true':'false')});
  $('#baw').hidden=h!=='home';$('#sched').hidden=h==='drop';$('#dropnote').hidden=h!=='drop';
- $('#whenh').firstChild.textContent=h==='drop'?'3. Your details ':'3. Pick a day and time ';$('#whenh .tz').hidden=h==='drop';load()}
-[].forEach.call(document.querySelectorAll('.opt'),function(o){o.onclick=function(){setHow(o.dataset.how)}});
-[].forEach.call(document.querySelectorAll('.yn'),function(b){b.onclick=function(){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');$('#idk').setAttribute('aria-pressed','false')}});
-$('#idk').onclick=function(){var on=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',on?'true':'false');if(on)[].forEach.call(document.querySelectorAll('.yn'),function(b){b.setAttribute('aria-pressed','false')})};
-setHow('home');
-$('#bsend').addEventListener('click',function(){
+ $('#whenh').firstChild.textContent=h==='drop'?'4. Drop-off ':'4. Pick a day and time ';$('#whenh .tz').hidden=h==='drop';load()}
+[].forEach.call(document.querySelectorAll('.opt'),function(o){o.onclick=function(){picked=true;setHow(o.dataset.how)}});
+[].forEach.call(document.querySelectorAll('.yn:not(#idk)'),function(b){b.onclick=function(){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');$('#idk').setAttribute('aria-pressed','false')}});
+$('#idk').onclick=function(){var on=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',on?'true':'false');if(on)[].forEach.call(document.querySelectorAll('.yn:not(#idk)'),function(b){b.setAttribute('aria-pressed','false')})};
+setHow('home');[].forEach.call(document.querySelectorAll('.opt'),function(o){o.setAttribute('aria-checked','false')});
+[].forEach.call(document.querySelectorAll('[data-send]'),function(sb){sb.addEventListener('click',function(){
  var name=$('#bn').value.trim(),em=$('#be').value.trim(),ph=$('#bp').value.trim(),btn=this,ok=$('#bok');
- var good=name&&(em||ph.replace(/\D/g,'').length>=10);$('#berr').hidden=good;if(!good){(!name?$('#bn'):$('#bp')).focus();return}
- var probs=[].map.call(document.querySelectorAll('.yn[aria-pressed=true]'),function(b){return b.textContent});if($('#idk').getAttribute('aria-pressed')==='true')probs=["Doesn't know what's wrong"];
- var hl={home:'Home visit',drop:'Drop-off at Beyond The Box',remote:'Remote help'}[how];
+ var good=name&&(em||ph.replace(/\D/g,'').length>=10);$('#berr').hidden=good;if(!good){$('#berr').hidden=false;(!name?$('#bn'):$('#bp')).focus();$('#bn').scrollIntoView({block:'center'});return}if(btn!==$('#bsend'))$('#bok').scrollIntoView({block:'center'});
+ var probs=[].map.call(document.querySelectorAll('.yn:not(#idk)[aria-pressed=true]'),function(b){return b.textContent});if($('#idk').getAttribute('aria-pressed')==='true')probs=["Doesn't know what's wrong"];
+ var hl=picked?{home:'Home visit',drop:'Drop-off at Beyond The Box',remote:'Remote help'}[how]:'Not chosen (call to ask)';
  btn.disabled=true;ok.hidden=false;ok.style.color='';ok.textContent='Sending...';
  fetch('/api/quote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({service:how==='remote'?'Remote help':'Tech help',mode:mode(),topic:'Beyond The Box · '+hl,slot:how==='drop'?'':slot,name:name,email:em,phone:ph,address:how==='home'?$('#ba').value.trim():'',message:$('#bm').value.trim(),answers:{from:'Beyond The Box QR',how:hl,problems:probs},website:$('#bhp').value})})
  .then(function(r){return r.json()}).then(function(j){btn.disabled=false;
-  if(j&&j.ok){ok.style.color='var(--gold)';ok.textContent='Thank you! Your number is '+j.number+(j.when?' for '+j.when:'')+'. We will call or text you soon.';load()}
+  if(j&&j.ok){ok.style.color='var(--gold)';ok.innerHTML='Thank you! Your number is '+j.number+(j.when?' for '+j.when:'')+'. MUIR Tech will call or text you soon.<br><span class="after">Like using apps? <a href="/account">Sign up for the MUIR TECH app</a> to follow your job and message us. Prefer not to? No problem. We will keep you posted by phone and give you a paper receipt.</span>';load()}
   else{ok.style.color='#ff8a8a';ok.textContent=(j&&j.error)||'Something went wrong. Please call (603) 600-2843.';if(j&&/taken/.test(j.error||''))load()}})
- .catch(function(){btn.disabled=false;ok.style.color='#ff8a8a';ok.textContent='Could not send. Please call (603) 600-2843.'})});
+ .catch(function(){btn.disabled=false;ok.style.color='#ff8a8a';ok.textContent='Could not send. Please call (603) 600-2843.'})})});
 })();
 </script>
 <style id="bkcss">.bk .opts{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.rmnote{margin:14px 0 0;color:var(--mut);max-width:760px}.bkh{margin:0 0 12px;font-size:20px}.bkh .tz{font-size:14px;color:var(--mut);font-weight:400}
@@ -362,10 +367,8 @@ $('#bsend').addEventListener('click',function(){
 .th button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:0;background:#111418;color:#fff;font-size:18px;cursor:pointer;box-shadow:0 0 0 2px var(--gold)}</style>
 <style id="btbcss">
 .btbhead{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:18px;padding:18px 24px!important;flex-wrap:nowrap}
-.btblogo{display:flex;flex-direction:column;line-height:.95;border:2px solid var(--gold);padding:10px 14px;border-radius:6px;text-align:left}
-.btblogo .b1{font:800 clamp(20px,4vw,34px)/1 "MUIR Tech Display","Syne",sans-serif;letter-spacing:.06em;color:#fff}
-.btblogo .b2{font:700 clamp(13px,2.4vw,20px)/1.1 "MUIR Tech Display","Syne",sans-serif;letter-spacing:.32em;color:var(--gold)}
-.btblogo .b3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+.btblogo{background:#F3ECDC;border-radius:14px;padding:10px 16px;line-height:0}
+.btblogo img{display:block;height:auto;width:clamp(120px,22vw,230px)}
 .amp{font:italic 400 clamp(26px,5vw,48px)/1 "Cormorant Garamond",Georgia,serif;color:var(--gold)}
 .mtlogo img{display:block;height:auto;width:clamp(150px,34vw,360px)}
 .whero{padding-top:20px!important;padding-bottom:6px!important;min-height:0!important}.whero h1{font-size:clamp(34px,5vw,64px)!important}
@@ -381,11 +384,11 @@ $('#bsend').addEventListener('click',function(){
 .yn[aria-pressed=true]{border-color:var(--gold);background:rgba(195,175,117,.16)}
 .yn[aria-pressed=true]::after{content:"";position:absolute;left:20px;top:50%;width:7px;height:12px;margin-top:-9px;border:solid #111418;border-width:0 3px 3px 0;transform:rotate(45deg)}
 .yn[aria-pressed=true]::before{background:var(--gold)}
-.idk{display:block;width:100%;margin:14px 0 4px;padding:16px;font-size:18px;font-weight:600;border-color:var(--gold);color:var(--gold)}
-.idk[aria-pressed=true]{background:var(--gold);color:#111418}
+.yn.idk{display:block;width:100%;margin:16px 0 4px;padding:18px 18px 18px 52px;font-size:19px;font-weight:600;border-color:var(--gold);color:var(--gold);text-align:left}.yn.idk::before{left:18px;width:24px;height:24px;margin-top:-12px}.yn.idk[aria-pressed=true]::after{left:26px;width:8px;height:14px;margin-top:-10px}.quick{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:14px}
+.yn.idk[aria-pressed=true]{background:rgba(195,175,117,.22);color:var(--gold)}
 .opt:focus-visible,.yn:focus-visible,.idk:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .desc{margin-top:16px}.desc textarea{min-height:110px}
-.who{margin-top:14px}
+.who{margin-top:14px}#bok .after{display:block;margin-top:8px;font-size:15px;color:var(--mut)}#bok a{color:var(--gold)}
 @media (max-width:620px){.btbhead{padding:14px!important;gap:10px}.card{padding:16px}}
 </style>
 </body>
