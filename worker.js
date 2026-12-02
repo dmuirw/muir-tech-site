@@ -400,10 +400,10 @@ async function setAdminPw(env, pw) { const salt = token(16); await putSet(env, '
 const adminCookie = (s, age) => `mt_admin=${s}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`;
 async function adminUnlocked(env, req) { const s = cookie(req, 'mt_admin'); if (s.length < 30) return false; const r = await env.DB.prepare('SELECT exp FROM admin_sessions WHERE h=?').bind(await sha('a|' + s)).first(); return !!(r && r.exp > Date.now()); }
 async function tooMany(env, req) { const ip = await sha('ip|' + ipOf(req)), t = Date.now(); const r = await env.DB.prepare('SELECT COUNT(*) c FROM admin_tries WHERE ip=? AND t>?').bind(ip, t - 15 * 60e3).first(); return { ip, block: r && r.c >= 6 }; }
-const pwRule = (pw) => String(pw || '').length >= 4;
+const pwRule = (pw) => String(pw || '').length >= 6;
 async function adminPw(path, req, env) {
-  const email = await userOf(env, req);
-  if (!email || !owners(env).includes(email)) return bad('Owner sign-in needed.', 403);
+  // 12-02-2026: the owner page opens with the passcode alone (no Google/email sign-in needed).
+  // Only the very first passcode (when none is set yet) needs the owner's sign-in, so a stranger can't set one.
   await qensure(env);
   const has = !!(await getSet(env, 'admin_pw'));
   if (path === '/api/adminpw/status') return json({ ok: true, has, unlocked: has && await adminUnlocked(env, req), emailOn: emailOn(env) });
@@ -412,8 +412,9 @@ async function adminPw(path, req, env) {
   const fail = async (m) => { await env.DB.prepare('INSERT INTO admin_tries (ip, t) VALUES (?, ?)').bind(lim.ip, Date.now()).run(); return bad(m, 401); };
   const unlock = async () => { const s = token(32); await env.DB.prepare('INSERT INTO admin_sessions (h, exp) VALUES (?, ?)').bind(await sha('a|' + s), Date.now() + 12 * 3600e3).run(); return json({ ok: true }, 200, { 'set-cookie': adminCookie(s, 12 * 3600) }); };
   if (path === '/api/adminpw/set') {
-    if (has && !(await adminPwOk(env, d.current || ''))) return fail('Your current password is not right.');
-    if (!pwRule(d.password)) return bad('Use at least 4 characters.');
+    if (!has) { const email = await userOf(env, req); if (!email || !owners(env).includes(email)) return bad('Sign in as the owner once to set the first passcode.', 403); }
+    if (has && !(await adminPwOk(env, d.current || ''))) return fail('Your current passcode is not right.');
+    if (!pwRule(d.password)) return bad('Use at least 6 characters.');
     await setAdminPw(env, d.password); return unlock();
   }
   if (path === '/api/adminpw/unlock') { if (!has) return bad('Set a password first.'); if (!(await adminPwOk(env, d.password || ''))) return fail('That password is not right.'); return unlock(); }
@@ -428,7 +429,7 @@ async function adminPw(path, req, env) {
     let r; try { r = JSON.parse(await getSet(env, 'admin_reset')); } catch {}
     if (!r || r.exp < Date.now() || r.tries >= 5) return bad('That code has expired. Ask for a new one.');
     if (r.h !== await sha('ar|' + String(d.code || '').replace(/\D/g, ''))) { r.tries++; await putSet(env, 'admin_reset', JSON.stringify(r)); return fail('That code is not right.'); }
-    if (!pwRule(d.password)) return bad('Use at least 4 characters.');
+    if (!pwRule(d.password)) return bad('Use at least 6 characters.');
     await putSet(env, 'admin_reset', ''); await setAdminPw(env, d.password); return unlock();
   }
   return bad('Not found', 404);
@@ -570,10 +571,10 @@ async function timerAct(env, pid, action, plan, by) {
 
 // ---------- David's view ----------
 async function admin(path, req, env) {
-  const email = await userOf(env, req);
-  if (!email || !owners(env).includes(email)) return bad('Owner sign-in needed.', 403);
   await qensure(env);
-  if (!(await adminUnlocked(env, req))) return json({ ok: false, locked: true, error: 'Enter your owner password.' }, 401);
+  if (!(await adminUnlocked(env, req))) return json({ ok: false, locked: true, error: 'Enter your owner passcode.' }, 401);
+  const signed = await userOf(env, req);
+  const email = signed && owners(env).includes(signed) ? signed : owners(env)[0];
   if (path === '/api/admin/export') return qbExport(env, new URL(req.url));
   if (path === '/api/admin/photo') {
     const r = await env.DB.prepare('SELECT data FROM photos WHERE id=?').bind(+new URL(req.url).searchParams.get('id') || 0).first();
