@@ -213,7 +213,7 @@ async function auth(path, req, env, url) {
 }
 
 // ---------- the customer's own space ----------
-const KINDS = ['Remote help', 'Computer repair', 'Upgrade or new build', 'Wi-Fi or network', 'Printer or devices', 'Audio or studio setup', 'Website', 'Logo', 'Security cameras', 'AI coaching', 'Shipping', 'Something else'];
+const KINDS = ['Remote help', 'Computer repair', 'Upgrade or new build', 'Wi-Fi or network', 'Printer or devices', 'Audio or studio setup', 'Website', 'Logo', 'Security cameras', 'AI coaching', 'Shipping', 'Printing', 'Something else'];
 async function notifyCustomer(env, email, text, projectTitle) {
   const u = await env.DB.prepare('SELECT phone, notify FROM users WHERE email=?').bind(email).first() || {};
   const where = projectTitle ? ' about "' + projectTitle + '"' : '';
@@ -352,6 +352,7 @@ async function qensure(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_tries (ip TEXT, t INTEGER)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS photos (id INTEGER PRIMARY KEY AUTOINCREMENT, project_id INTEGER, data TEXT, created INTEGER)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS bookings (slot TEXT PRIMARY KEY, project_id INTEGER, mode TEXT, created INTEGER)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS print_orders (id INTEGER PRIMARY KEY AUTOINCREMENT, project_id INTEGER, od_id TEXT, lines TEXT, ship TEXT, sent INTEGER, by TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS devices (token TEXT PRIMARY KEY, email TEXT, platform TEXT, created INTEGER, updated INTEGER)'),
   ]);
   try { await env.DB.prepare('ALTER TABLE projects ADD COLUMN extra TEXT').run(); } catch {}
@@ -518,7 +519,7 @@ async function quoteRequest(req, env) {
   await qensure(env);
   const b = await req.json().catch(() => ({})); if (b.website) return json({ ok: true });
   const name = clean(b.name, 100), email = clean(b.email, 190).toLowerCase(), phone = clean(b.phone, 30), address = clean(b.address, 200), date = clean(b.date, 40), biz = clean(b.business, 120);
-  const service = ['Websites', 'Logos', 'Security cameras', 'Tech help', 'Remote help'].includes(b.service) ? b.service : 'Something else';
+  const service = ['Websites', 'Logos', 'Security cameras', 'Tech help', 'Remote help', 'Printing'].includes(b.service) ? b.service : 'Something else';
   const mode = b.mode === 'remote' || service === 'Remote help' ? 'remote' : 'onsite';
   let slot = clean(b.slot, 20); if (slot && !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(slot)) slot = '';
   if (slot && !(await openSlots(env, mode)).includes(slot)) return bad('Sorry, that time was just taken. Please pick another time.', 409);
@@ -532,7 +533,7 @@ async function quoteRequest(req, env) {
   const who = okEmail(email) ? email : 'phone-' + phone.replace(/\D/g, '') + '@no-email.muirtech.net';
   await env.DB.prepare('INSERT OR IGNORE INTO users (email, created, last_in, notify) VALUES (?,?,0,\'email\')').bind(who, now).run();
   await env.DB.prepare("UPDATE users SET name=COALESCE(NULLIF(name,''),?), phone=COALESCE(NULLIF(phone,''),?), address=COALESCE(NULLIF(address,''),?) WHERE email=?").bind(name, phone, address, who).run();
-  const kind = service === 'Websites' ? 'Website' : service === 'Something else' ? 'Something else' : service === 'Logos' ? 'Logo' : service === 'Tech help' ? (clean(b.topic, 40) || 'Computer help') : service === 'Remote help' ? 'Remote help' : 'Security cameras';
+  const kind = service === 'Printing' ? 'Printing' : service === 'Websites' ? 'Website' : service === 'Something else' ? 'Something else' : service === 'Logos' ? 'Logo' : service === 'Tech help' ? (clean(b.topic, 40) || 'Computer help') : service === 'Remote help' ? 'Remote help' : 'Security cameras';
   const lvl = answers.level ? ' · ' + (Array.isArray(answers.level) ? answers.level.join(', ') : answers.level) : '';
   const title = slot ? (mode === 'remote' ? 'Remote help' : kind) + ' · ' + slotLabel(slot).replace(' (Eastern)', '') : (service === 'Something else' ? 'Quote request' : service + ' quote') + lvl;
   const extra = JSON.stringify({ name, email: okEmail(email) ? email : '', phone, address, date: slot ? slotLabel(slot) : date, business: biz, service, mode, slot, topic: clean(b.topic, 60), answers, message: clean(b.message, 3000), photos: photos.length });
@@ -590,8 +591,13 @@ async function admin(path, req, env) {
     const bookings = (await env.DB.prepare('SELECT slot, project_id, mode FROM bookings ORDER BY slot').all()).results;
     return json({ ok: true, me: email, users, projects, messages, quotes, photos, bookings, booking: await bookSet(env), pricebook: await pricebook(env), catalog: await catalog(env), emailOn: emailOn(env), textOn: textOn(env), pushOn: !!(env.APNS_KEY || env.FCM_SA) });
   }
+  if (path === '/api/admin/print/info' && req.method === 'GET') {
+    const sent = (await env.DB.prepare('SELECT project_id, od_id, lines, ship, sent FROM print_orders ORDER BY id DESC LIMIT 500').all()).results;
+    return json({ ok: true, connected: !!(env.ORDERDESK_STORE_ID && env.ORDERDESK_API_KEY), markup: 1.5, sent });
+  }
   let d; try { d = await req.json(); } catch { return bad('Bad request'); }
   const cust = String(d.email || '').toLowerCase().trim();
+  if (path === '/api/admin/print/send') return printSend(env, d);
   if (path === '/api/admin/timer') { const pid = Number(d.projectId); const p = await env.DB.prepare('SELECT id FROM projects WHERE id=?').bind(pid).first(); if (!p) return bad('That job was not found.', 404); return timerAct(env, pid, d.action, d.plan, 'muir'); }
   if (path === '/api/admin/seen') { await env.DB.prepare("UPDATE messages SET seen_muir=1 WHERE email=? AND sender='customer'").bind(cust).run(); return json({ ok: true }); }
   if (path === '/api/admin/project') {
@@ -721,3 +727,37 @@ export default {
     return env.ASSETS.fetch(req);
   },
 };
+
+// ---------- Printing: send a paid print job to Order Desk, which passes it on to 4over (12-02-2026) ----------
+// Nothing is printed until David checks the artwork and presses "Send to printer" in /admin.
+// Needs the secrets ORDERDESK_STORE_ID and ORDERDESK_API_KEY (Order Desk > Settings > API). Order Desk sends
+// each item to 4over by its SKU (set up once in Order Desk's 4over integration) and ships it blind to the customer.
+async function printSend(env, d) {
+  if (!env.ORDERDESK_STORE_ID || !env.ORDERDESK_API_KEY) return bad('The printer is not connected yet. Add the Order Desk keys first.');
+  const pid = Number(d.projectId);
+  const p = await env.DB.prepare('SELECT id, email, title FROM projects WHERE id=?').bind(pid).first();
+  if (!p) return bad('Job not found.', 404);
+  const done = await env.DB.prepare('SELECT od_id FROM print_orders WHERE project_id=?').bind(pid).first();
+  if (done && !d.again) return bad('This job was already sent to the printer (Order Desk ' + done.od_id + ').');
+  const url = (v) => { const u = clean(v, 600); return /^https:\/\//.test(u) ? u : ''; };
+  const lines = (Array.isArray(d.lines) ? d.lines : []).slice(0, 30).map((l) => ({ name: clean(l.name, 120), sku: clean(l.sku, 80), qty: Math.max(1, Math.min(100000, parseInt(l.qty, 10) || 0)), price: Math.max(0, Math.round((parseFloat(l.price) || 0) * 100) / 100), front: url(l.front), back: url(l.back) })).filter((l) => l.name);
+  if (!lines.length) return bad('Add at least one item.');
+  const miss = lines.find((l) => !l.sku || !l.front);
+  if (miss) return bad('"' + miss.name + '" needs a 4over product code (SKU) and a front artwork link.');
+  const a = d.ship || {}; const sh = { first_name: clean(a.first, 60), last_name: clean(a.last, 60), company: clean(a.company, 80), address1: clean(a.line1, 120), address2: clean(a.line2, 120), city: clean(a.city, 60), state: clean(a.state, 30), postal_code: clean(a.zip, 15), country: 'US', phone: clean(a.phone, 30) };
+  if (!sh.first_name || !sh.address1 || !sh.city || !sh.state || !sh.postal_code) return bad('Fill in the shipping name, street, city, state and ZIP.');
+  const body = { source_id: 'MT-' + (1000 + pid) + (d.again ? '-' + Date.now().toString(36) : ''), email: p.email.endsWith('@no-email.muirtech.net') ? '' : p.email, shipping: sh,
+    customer: { first_name: sh.first_name, last_name: sh.last_name, company: sh.company, address1: sh.address1, address2: sh.address2, city: sh.city, state: sh.state, postal_code: sh.postal_code, country: 'US', phone: sh.phone },
+    return_address: { company: 'MUIR TECH', address1: '12 Harvey Brook Rd', city: 'Wolfeboro', state: 'NH', postal_code: '03894', country: 'US' },
+    order_items: lines.map((l) => ({ name: l.name, code: l.sku, quantity: l.qty, price: l.price, metadata: { print_url: l.front, print_url_2: l.back } })),
+    order_metadata: { muir_job: 'MT-' + (1000 + pid), blind_ship: 'yes' } };
+  const res = await fetch('https://app.orderdesk.me/api/v2/orders', { method: 'POST', headers: { 'ORDERDESK-STORE-ID': env.ORDERDESK_STORE_ID, 'ORDERDESK-API-KEY': env.ORDERDESK_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
+  const out = res ? await res.json().catch(() => ({})) : {};
+  if (!res || !res.ok || out.status === 'error') return bad('Order Desk said: ' + clean(out.message || (res ? res.status : 'no answer'), 200));
+  const odId = String((out.order && out.order.id) || '');
+  const now = Date.now();
+  await env.DB.prepare('INSERT INTO print_orders (project_id, od_id, lines, ship, sent, by) VALUES (?,?,?,?,?,?)').bind(pid, odId, JSON.stringify(lines), JSON.stringify(sh), now, 'muir').run();
+  await env.DB.prepare("UPDATE projects SET status='In progress', updated=? WHERE id=?").bind(now, pid).run();
+  await notifyCustomer(env, p.email, 'Your print order "' + p.title + '" has gone to print. We will send tracking as soon as it ships.', p.title).catch(() => {});
+  return json({ ok: true, orderDeskId: odId });
+}
