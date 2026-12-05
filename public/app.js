@@ -101,9 +101,9 @@ $('#hsend').addEventListener('click',function(){
   chat.push({cls:'bot',text:UI[lang].sent});renderChat();});});
 
 /* ---------- rotating ads ---------- */
-var ADS=[{name:'Your Business Here',line:'A short line about what you offer and why locals love it.',where:'Your town · your phone or website'},{name:'Lakeside Bakery (example)',line:'Fresh bread and coffee every morning.',where:'Example only · not a real business'},{name:'Harbor Marine (example)',line:'Boat service and winter storage.',where:'Example only · not a real business'},{name:'Pine Ridge Realty (example)',line:'Homes and cottages around the lake.',where:'Example only · not a real business'}];
+var ADS=[{name:'Your Business Here',line:'A short line about what you offer and why locals love it.',where:'Your town · your phone or website'},{logo:'/assets/ads/lakeside-bakery.webp?v=2',name:'Lakeside Bakery (example)',line:'Fresh bread and coffee every morning.',where:'Example only · not a real business'},{logo:'/assets/ads/harbor-marine.webp?v=2',name:'Harbor Marine (example)',line:'Boat service and winter storage.',where:'Example only · not a real business'},{logo:'/assets/ads/pine-ridge-realty.webp?v=2',name:'Pine Ridge Realty (example)',line:'Homes and cottages around the lake.',where:'Example only · not a real business'}];
 var adI=0,adPaused=!!reduce,dots=$('#addots'),pbtn=$('#adpause');
-function showAd(i){adI=i;var a=ADS[i];$('#adname').textContent=a.name;$('#adline').textContent=a.line;$('#adwhere').textContent=a.where;
+function showAd(i){adI=i;var a=ADS[i];$('#adname').textContent=a.name;$('#adline').textContent=a.line;$('#adwhere').textContent=a.where;var lg=$('#adlogo');if(lg){if(a.logo){lg.src=a.logo;lg.alt=a.name.replace(' (example)','')+' logo (example)';lg.parentNode.hidden=false}else{lg.parentNode.hidden=true}}
   Array.prototype.forEach.call(dots.children,function(d,j){d.className=j===i?'on':'';d.setAttribute('aria-current',j===i?'true':'false');});}
 if(dots){ADS.forEach(function(a,i){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Show ad '+(i+1));b.addEventListener('click',function(){showAd(i)});dots.appendChild(b);});
   showAd(0);
