@@ -302,6 +302,27 @@ async function notifyCustomer(env, email, text, projectTitle) {
   tasks.push(pushTo(env, [email], 'MUIR Tech' + where, text, '/account'));
   await Promise.all(tasks);
 }
+async function stripeHook(req, env) {
+  if (req.method !== 'POST' || !env.STRIPE_WEBHOOK_SECRET || !env.DB) return new Response('not set up', { status: 400 });
+  const body = await req.text(), sig = req.headers.get('stripe-signature') || '';
+  const parts = Object.fromEntries(sig.split(',').map((x) => x.split('=')).filter((x) => x.length === 2).map(([k, v]) => [k, v]));
+  const v1s = sig.split(',').filter((x) => x.startsWith('v1=')).map((x) => x.slice(3));
+  if (!parts.t || !v1s.length || Math.abs(Date.now() / 1000 - Number(parts.t)) > 600) return new Response('bad signature', { status: 400 });
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.STRIPE_WEBHOOK_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = [...new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(parts.t + '.' + body)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  if (!v1s.includes(mac)) return new Response('bad signature', { status: 400 });
+  let ev; try { ev = JSON.parse(body); } catch { return new Response('bad body', { status: 400 }); }
+  const o = ev && ev.data && ev.data.object || {};
+  if (ev.type === 'checkout.session.completed' && o.payment_status === 'paid' && o.metadata && o.metadata.project_id) {
+    await qensure(env); const pid = Number(o.metadata.project_id);
+    const p = await env.DB.prepare('SELECT title, email FROM projects WHERE id=?').bind(pid).first();
+    await env.DB.prepare("UPDATE quotes SET status='paid', updated=? WHERE project_id=?").bind(Date.now(), pid).run();
+    const amt = '$' + ((o.amount_total || 0) / 100).toFixed(2);
+    await alertOwner(env, 'Bill paid: ' + pnum(pid) + (p ? ' ' + p.title : ''), (p ? p.email : 'A customer') + ' paid ' + amt + ' by card for ' + pnum(pid) + (p ? ' "' + p.title + '"' : '') + '.\n\nhttps://muirtechco.com/admin');
+    if (p) await notifyCustomer(env, p.email, 'Payment received for ' + pnum(pid) + ': ' + amt + '. Thank you!', p.title).catch(() => {});
+  }
+  return new Response('ok');
+}
 async function portal(path, req, env) {
   const email = await userOf(env, req);
   if (!email) return bad('Please sign in first.', 401);
@@ -353,6 +374,20 @@ async function portal(path, req, env) {
     await env.DB.prepare("UPDATE quotes SET status='approved', updated=? WHERE project_id=?").bind(Date.now(), pid).run();
     await alertOwner(env, 'Quote approved: ' + pnum(pid) + ' ' + q.title, email + ' approved quote ' + pnum(pid) + ' for "' + q.title + '".\n\nhttps://muirtechco.com/admin');
     return json({ ok: true });
+  }
+  if (path === '/api/portal/checkout') {
+    await qensure(env); const pid = Number(d.projectId);
+    const q = await env.DB.prepare("SELECT q.lines, q.status, p.title FROM quotes q JOIN projects p ON p.id=q.project_id WHERE q.project_id=? AND p.email=?").bind(pid, email).first();
+    if (!q || !['invoiced', 'approved'].includes(q.status)) return bad('This bill is not ready to pay yet.');
+    let lines = []; try { lines = JSON.parse(q.lines || '[]'); } catch {}
+    const cents = Math.round(totals(lines).t * 100);
+    if (!(cents >= 50)) return bad('This bill has no amount yet.');
+    if (!env.STRIPE_SECRET_KEY) return json({ ok: false, fallback: true });
+    const f = new URLSearchParams({ mode: 'payment', 'line_items[0][quantity]': '1', 'line_items[0][price_data][currency]': 'usd', 'line_items[0][price_data][unit_amount]': String(cents), 'line_items[0][price_data][product_data][name]': 'MUIR TECH bill ' + pnum(pid) + ' - ' + String(q.title || '').slice(0, 80), client_reference_id: pnum(pid), 'metadata[project_id]': String(pid), 'payment_intent_data[metadata][project_id]': String(pid), customer_email: email, success_url: 'https://muirtechco.com/account?paid=1#job-' + pid, cancel_url: 'https://muirtechco.com/account#job-' + pid });
+    const r = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', headers: { authorization: 'Bearer ' + env.STRIPE_SECRET_KEY, 'content-type': 'application/x-www-form-urlencoded' }, body: f }).catch(() => null);
+    const s = r ? await r.json().catch(() => ({})) : {};
+    if (!r || !r.ok || !s.url) return json({ ok: false, fallback: true });
+    return json({ ok: true, url: s.url });
   }
   if (path === '/api/portal/timer') {
     const pid = Number(d.projectId); const p = await env.DB.prepare('SELECT id FROM projects WHERE id=? AND email=?').bind(pid, email).first();
@@ -823,6 +858,7 @@ export default {
         return Response.json({ ok: true, linked: !!email }); } catch (e) { return bad('Something went wrong.', 500); }
     }
     if (path === '/api/quote' && req.method === 'POST') { try { return await quoteRequest(req, env); } catch (e) { return bad('Something went wrong. Please call (603) 600-2843.', 500); } }
+    if (path === '/api/stripe/webhook') { try { return await stripeHook(req, env); } catch (e) { return new Response('error', { status: 500 }); } }
     if (path.startsWith('/api/adminpw')) { if (!env.DB) return bad('Not ready', 503); try { return await adminPw(path, req, env); } catch (e) { return bad('Something went wrong.', 500); } }
     if (path.startsWith('/api/auth') || path.startsWith('/api/portal') || path.startsWith('/api/admin')) {
       if (!env.DB) return bad('Customer accounts are being set up. Please call or email us for now.', 503);
