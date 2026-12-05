@@ -13,7 +13,7 @@
   /* glass keycap (design #5): the real Recraft keycap picture, stretched sideways to fit each word */
   '.mtab{position:relative;display:inline-flex;align-items:flex-start;justify-content:center;font-family:"MUIR Tech Display","Syne",sans-serif;font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;'+
    'color:#D9C68C;text-decoration:none;white-space:nowrap;cursor:pointer;height:74px;padding:0 26px;box-sizing:border-box;background:none;'+
-   'border-style:solid;border-width:0 22px;border-color:transparent;border-image:url(/assets/keycap-btn.webp) 0 96 fill / 0 22px stretch;'+
+   'border-style:solid;border-width:0 22px;border-color:transparent;border-image:url(/assets/keycap-btn.webp?v=2) 0 162 fill / 0 22px stretch;'+
    'text-shadow:0 1px 0 rgba(0,0,0,.8),0 0 10px rgba(195,175,117,.25);transition:transform .14s cubic-bezier(.3,.7,.4,1),filter .2s,color .2s;will-change:transform}'+
   '.mtab>span{display:block;margin-top:13px;line-height:1.2;transition:transform .14s cubic-bezier(.3,.7,.4,1)}'+
   '.mtab:hover{transform:translateY(5px) scaleY(.96);filter:brightness(1.12) drop-shadow(0 0 10px rgba(42,200,230,.45))}'+
