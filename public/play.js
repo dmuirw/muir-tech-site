@@ -26,7 +26,7 @@
         ctx.fillStyle = "#b9c0c7"; for (var i = 0; i < 6; i++) { var x = -w / 2 + 9 + i * (w - 18) / 5 - 2; ctx.fillRect(x, -h / 2 - 5, 4, 6); ctx.fillRect(x, h / 2 - 1, 4, 6); }
         rr(-w / 2, -h / 2, w, h, 4); ctx.fillStyle = "#15191e"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 1; ctx.stroke();
         ctx.beginPath(); ctx.arc(-w / 2 + 9, -h / 2 + 9, 3, 0, 7); ctx.fillStyle = "#555"; ctx.fill();
-        ctx.fillStyle = GOLD; ctx.font = "bold 10px ui-monospace,Menlo,monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("MUIR", 0, 0);
+        ctx.fillStyle = GOLD; ctx.font = "bold 10px ui-monospace,Menlo,monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("MUIR", 0, -6); ctx.font = "bold 7px ui-monospace,Menlo,monospace"; ctx.fillStyle = "#9aa4ad"; ctx.fillText("OP-AMP", 0, 7);
       } },
     { n: "cpu", w: 58, h: 58, draw: function (w, h) {
         rr(-w / 2, -h / 2, w, h, 6); ctx.fillStyle = "#0f4f3c"; ctx.fill();
@@ -34,14 +34,34 @@
         rr(-17, -17, 34, 34, 3); var g = ctx.createLinearGradient(-17, -17, 17, 17); g.addColorStop(0, "#d7dde2"); g.addColorStop(1, "#8d969e"); ctx.fillStyle = g; ctx.fill();
         ctx.fillStyle = "#333"; ctx.font = "bold 8px ui-monospace,Menlo,monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("CPU", 0, 0);
       } },
-    { n: "transistor", w: 30, h: 34, draw: function (w, h) {
-        ctx.fillStyle = "#b9c0c7"; ctx.fillRect(-9, h / 2 - 8, 3, 8); ctx.fillRect(-1.5, h / 2 - 8, 3, 8); ctx.fillRect(6, h / 2 - 8, 3, 8);
-        ctx.beginPath(); ctx.moveTo(-w / 2, h / 2 - 8); ctx.lineTo(-w / 2, -h / 2 + 10); ctx.arc(0, -h / 2 + 10, w / 2, Math.PI, 0); ctx.lineTo(w / 2, h / 2 - 8); ctx.closePath(); ctx.fillStyle = "#2c333b"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1; ctx.stroke();
+    { n: "tube", w: 40, h: 78, draw: function (w, h, t, b) {
+        ctx.fillStyle = "#1b1d20"; rr(-w / 2 + 3, h / 2 - 16, w - 6, 16, 3); ctx.fill();
+        ctx.fillStyle = "#b9c0c7"; for (var i = -2; i <= 2; i++) ctx.fillRect(i * 6 - 1, h / 2 - 2, 2, 4);
+        ctx.beginPath(); ctx.moveTo(-w / 2 + 4, h / 2 - 16); ctx.lineTo(-w / 2 + 4, -h / 2 + w / 2); ctx.arc(0, -h / 2 + w / 2, w / 2 - 4, Math.PI, 0); ctx.lineTo(w / 2 - 4, h / 2 - 16); ctx.closePath();
+        ctx.fillStyle = "rgba(190,215,230,.18)"; ctx.fill(); ctx.strokeStyle = "rgba(220,235,245,.7)"; ctx.lineWidth = 1.5; ctx.stroke();
+        var gl = 0.65 + 0.35 * Math.sin(t / 420 + b.id); ctx.shadowColor = "#ff8a2a"; ctx.shadowBlur = 14 * gl;
+        ctx.strokeStyle = "rgba(255," + Math.round(120 + 60 * gl) + ",40," + (0.7 + 0.3 * gl) + ")"; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-6, h / 2 - 20); ctx.lineTo(-6, -6); ctx.lineTo(0, -12); ctx.lineTo(6, -6); ctx.lineTo(6, h / 2 - 20); ctx.stroke(); ctx.shadowBlur = 0;
+        ctx.fillStyle = "#6f7780"; ctx.fillRect(-10, -h / 2 + 22, 20, 18); ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 1; ctx.strokeRect(-10, -h / 2 + 22, 20, 18);
       } },
-    { n: "led", w: 22, h: 34, draw: function (w, h, t, b) {
-        ctx.fillStyle = "#b9c0c7"; ctx.fillRect(-6, h / 2 - 9, 2, 9); ctx.fillRect(4, h / 2 - 9, 2, 9);
-        var c = b.col; ctx.shadowColor = c; ctx.shadowBlur = 8 + 6 * Math.sin(t / 300 + b.id);
-        ctx.beginPath(); ctx.moveTo(-w / 2, h / 2 - 9); ctx.lineTo(-w / 2, -h / 2 + w / 2); ctx.arc(0, -h / 2 + w / 2, w / 2, Math.PI, 0); ctx.lineTo(w / 2, h / 2 - 9); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); ctx.shadowBlur = 0;
+    { n: "diode", w: 66, h: 14, draw: function (w, h) {
+        ctx.strokeStyle = "#9aa4ad"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.lineTo(w / 2, 0); ctx.stroke();
+        rr(-w * 0.22, -h / 2, w * 0.44, h, 5); ctx.fillStyle = "#16181b"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = "#cfd6dd"; ctx.fillRect(w * 0.12, -h / 2, 5, h);
+      } },
+    { n: "coil", w: 58, h: 30, draw: function (w, h) {
+        ctx.strokeStyle = "#9aa4ad"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.lineTo(w / 2, 0); ctx.stroke();
+        rr(-w * 0.32, -h / 2 + 4, w * 0.64, h - 8, 4); ctx.fillStyle = "#3b2a1a"; ctx.fill();
+        for (var i = 0; i < 9; i++) { var x = -w * 0.3 + i * (w * 0.6 / 8); var g = ctx.createLinearGradient(x - 2, 0, x + 2, 0); g.addColorStop(0, "#8a4a1c"); g.addColorStop(0.5, "#f0a35e"); g.addColorStop(1, "#8a4a1c"); ctx.fillStyle = g; rr(x - 2.4, -h / 2, 4.8, h, 2.4); ctx.fill(); }
+      } },
+    { n: "crystal", w: 40, h: 20, draw: function (w, h) {
+        ctx.fillStyle = "#b9c0c7"; ctx.fillRect(-9, h / 2 - 1, 2, 8); ctx.fillRect(7, h / 2 - 1, 2, 8);
+        rr(-w / 2, -h / 2, w, h, h / 2); var g = ctx.createLinearGradient(0, -h / 2, 0, h / 2); g.addColorStop(0, "#f2f5f7"); g.addColorStop(0.5, "#9da6ae"); g.addColorStop(1, "#e3e8ec"); ctx.fillStyle = g; ctx.fill();
+        ctx.fillStyle = "#333"; ctx.font = "bold 7px ui-monospace,Menlo,monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("16MHz", 0, 0.5);
+      } },
+    { n: "disc", w: 30, h: 30, draw: function (w, h) {
+        ctx.fillStyle = "#b9c0c7"; ctx.fillRect(-5, h / 2 - 6, 2, 9); ctx.fillRect(3, h / 2 - 6, 2, 9);
+        ctx.beginPath(); ctx.ellipse(0, -3, w / 2, h / 2 - 4, 0, 0, 7); ctx.fillStyle = "#e08a2c"; ctx.fill(); ctx.strokeStyle = "rgba(0,0,0,.3)"; ctx.stroke();
+        ctx.fillStyle = "#3a2410"; ctx.font = "bold 8px ui-monospace,Menlo,monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("104", 0, -3);
       } },
     { n: "ram", w: 96, h: 26, draw: function (w, h) {
         rr(-w / 2, -h / 2, w, h, 3); ctx.fillStyle = "#13643f"; ctx.fill();
