@@ -67,11 +67,11 @@ async function userOf(env, req) {
 }
 
 // ---------- sending ----------
-async function sendEmail(env, to, subject, text, html) {
+async function sendEmail(env, to, subject, text, html, attachments) {
   try {
     if (env.RESEND_API_KEY) {
       const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' },
-        body: JSON.stringify({ from: env.EMAIL_FROM || FROM, to: [to], subject, text, html }) });
+        body: JSON.stringify(Object.assign({ from: env.EMAIL_FROM || FROM, to: [to], subject, text, html }, attachments && attachments.length ? { attachments } : {})) });
       return r.ok;
     }
     if (env.EMAIL && env.EMAIL.send) { await env.EMAIL.send({ to, from: { email: 'hello@muirtech.net', name: 'MUIR Tech' }, replyTo: 'dave@muirtechco.com', subject, text, html }); return true; }
@@ -802,15 +802,17 @@ export default {
         if (env.DB) {
           await ensure(env); const ip = await sha('ip|' + ipOf(req)), now = Date.now();
           const n = await env.DB.prepare("SELECT COUNT(*) c FROM sends WHERE ip=? AND email='apply' AND t>?").bind(ip, now - 3600e3).first();
-          if (n && n.c >= 5) return Response.json({ ok: false, error: 'Too many tries. Please text (603) 600-2843.' }, { status: 429 });
+          if (n && n.c >= 5) return Response.json({ ok: false, error: 'Too many tries. Please email hello@muirtechco.com.' }, { status: 429 });
           await env.DB.prepare("INSERT INTO sends (email, ip, t) VALUES ('apply', ?, ?)").bind(ip, now).run();
         }
         const text = 'New job application from the MUIR Tech website\n\nName: ' + name + '\nPhone: ' + phone + '\nEmail: ' + email + '\nTown: ' + (g('town', 80) || '-') + '\nJobs: ' + (g('roles', 400) || '-') + '\nReliable vehicle and license: ' + (g('vehicle', 10) || '-') + '\nAvailable: ' + (g('availability', 300) || '-') + '\nOK with background check: ' + (b.bgok ? 'Yes' : 'No') + '\n\nWhat they know:\n' + (g('experience', 3000) || '-') + '\n\nWhy they would be great:\n' + (g('why', 3000) || '-');
         const to = env.OWNER_EMAIL || 'dave@muirtechco.com';
-        const ok = await sendEmail(env, to, 'Job application from ' + name, text, '<pre style="font:15px/1.5 system-ui,sans-serif;white-space:pre-wrap">' + esc(text) + '</pre>');
-        if (!ok) return Response.json({ ok: false, error: 'Email is not going through right now. Please text (603) 600-2843.' }, { status: 502 });
+        let att = [];
+        if (b.resume && b.resume.data) { const fn = String(b.resume.name || 'resume').replace(/[^\w .-]/g, '').slice(0, 80) || 'resume'; const data = String(b.resume.data).replace(/^data:[^,]*,/, ''); if (/\.(pdf|docx?|rtf|txt|pages|odt)$/i.test(fn) && data.length < 7e6) att = [{ filename: fn, content: data }]; }
+        const ok = await sendEmail(env, to, 'Job application from ' + name, text + (att.length ? '\n\nResume attached: ' + att[0].filename : ''), '<pre style="font:15px/1.5 system-ui,sans-serif;white-space:pre-wrap">' + esc(text) + '</pre>', att);
+        if (!ok) return Response.json({ ok: false, error: 'Email is not going through right now. Please email hello@muirtechco.com.' }, { status: 502 });
         return Response.json({ ok: true });
-      } catch (e) { return Response.json({ ok: false, error: 'Something went wrong. Please text (603) 600-2843.' }, { status: 500 }); }
+      } catch (e) { return Response.json({ ok: false, error: 'Something went wrong. Please email hello@muirtechco.com.' }, { status: 500 }); }
     }
     if (path === '/api/slots') { if (!env.DB) return Response.json({ ok: true, slots: [] }); try { await qensure(env); const mode = url.searchParams.get('mode') === 'remote' ? 'remote' : 'onsite'; return Response.json({ ok: true, slots: await openSlots(env, mode) }, { headers: { 'cache-control': 'no-store' } }); } catch (e) { return bad('Could not load times.', 500); } }
     if (path === '/api/push/register' && req.method === 'POST') {
