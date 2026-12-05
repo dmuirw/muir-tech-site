@@ -791,6 +791,27 @@ export default {
         return Response.json({ ok: true });
       } catch (e) { return Response.json({ ok: false, error: 'Something went wrong. Please call or text (603) 600-2843.' }, { status: 500 }); }
     }
+    if (path === '/api/apply') {
+      if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+      try {
+        const b = await req.json().catch(() => ({}));
+        if (b.website) return Response.json({ ok: true });
+        const g = (k, n) => String(b[k] || '').slice(0, n).trim();
+        const name = g('name', 120), phone = g('phone', 40), email = g('email', 160);
+        if (!name || !phone || !email) return Response.json({ ok: false, error: 'Please add your name, phone and email.' }, { status: 400 });
+        if (env.DB) {
+          await ensure(env); const ip = await sha('ip|' + ipOf(req)), now = Date.now();
+          const n = await env.DB.prepare("SELECT COUNT(*) c FROM sends WHERE ip=? AND email='apply' AND t>?").bind(ip, now - 3600e3).first();
+          if (n && n.c >= 5) return Response.json({ ok: false, error: 'Too many tries. Please text (603) 600-2843.' }, { status: 429 });
+          await env.DB.prepare("INSERT INTO sends (email, ip, t) VALUES ('apply', ?, ?)").bind(ip, now).run();
+        }
+        const text = 'New job application from the MUIR Tech website\n\nName: ' + name + '\nPhone: ' + phone + '\nEmail: ' + email + '\nTown: ' + (g('town', 80) || '-') + '\nJobs: ' + (g('roles', 400) || '-') + '\nReliable vehicle and license: ' + (g('vehicle', 10) || '-') + '\nAvailable: ' + (g('availability', 300) || '-') + '\nOK with background check: ' + (b.bgok ? 'Yes' : 'No') + '\n\nWhat they know:\n' + (g('experience', 3000) || '-') + '\n\nWhy they would be great:\n' + (g('why', 3000) || '-');
+        const to = env.OWNER_EMAIL || 'dave@muirtechco.com';
+        const ok = await sendEmail(env, to, 'Job application from ' + name, text, '<pre style="font:15px/1.5 system-ui,sans-serif;white-space:pre-wrap">' + esc(text) + '</pre>');
+        if (!ok) return Response.json({ ok: false, error: 'Email is not going through right now. Please text (603) 600-2843.' }, { status: 502 });
+        return Response.json({ ok: true });
+      } catch (e) { return Response.json({ ok: false, error: 'Something went wrong. Please text (603) 600-2843.' }, { status: 500 }); }
+    }
     if (path === '/api/slots') { if (!env.DB) return Response.json({ ok: true, slots: [] }); try { await qensure(env); const mode = url.searchParams.get('mode') === 'remote' ? 'remote' : 'onsite'; return Response.json({ ok: true, slots: await openSlots(env, mode) }, { headers: { 'cache-control': 'no-store' } }); } catch (e) { return bad('Could not load times.', 500); } }
     if (path === '/api/push/register' && req.method === 'POST') {
       if (!env.DB) return bad('Not ready', 503);
