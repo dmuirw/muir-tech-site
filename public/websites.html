@@ -451,7 +451,7 @@ fetch('/api/quote',{method:'POST',headers:{'content-type':'application/json'},bo
 
 <fieldset><legend>When do you need it?</legend><div class="opts"><label><input type="radio" name="when" value="As soon as possible"> As soon as possible</label><label><input type="radio" name="when" value="In the next 1 to 2 months"> In the next 1 to 2 months</label><label><input type="radio" name="when" value="Just exploring for now"> Just exploring for now</label></div></fieldset>
 <div id="cklist"></div>
-<script src="/checklist.js?v=2"></script>
+<script src="/checklist.js?v=3"></script>
 <script>(function(){var h='';function esc(x){return String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
 (window.MT_CHECKLIST||[]).forEach(function(c){if(c.own)return;if(c.t==='text'){h+='<fieldset><legend>'+esc(c.q)+'</legend><div class="field"><input type="text" data-ck name="'+esc(c.k)+'" aria-label="'+esc(c.q)+'" placeholder="'+(/link/i.test(c.q)?'https://':'')+'"></div></fieldset>';return}
 h+='<fieldset><legend>'+esc(c.q)+'</legend><div class="opts">'+c.o.map(function(o){return '<label><input type="'+(c.t==='radio'?'radio':'checkbox')+'" name="'+esc(c.k)+'" value="'+esc(o)+'"> '+esc(o)+'</label>'}).join('')+'</div></fieldset>'});

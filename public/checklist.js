@@ -30,7 +30,7 @@ window.MT_CHECKLIST = [
 
   { g: 'Setup and timing', k: 'Domain and email', q: 'Web address and email', t: 'check', o: ['I have a web address (domain)', 'I need a web address', 'I need business email (you@yourbusiness.com)'] },
   { g: 'Setup and timing', k: 'After launch', q: 'After the site is live', t: 'radio', o: ['I will update it myself', 'Keep it updated for me (monthly plan)', 'Not sure yet'] },
-  { g: 'Setup and timing', k: 'Budget', q: 'Budget', t: 'radio', o: ['Under $1,000', '$1,000 to $2,500', '$2,500 to $5,000', 'Over $5,000', 'Not sure'] },
+  { g: 'Setup and timing', k: 'Budget', q: 'Budget', t: 'radio', o: ['$800 to $2,500', '$2,500 to $6,000', '$6,000 to $12,000', 'Not sure'] },
   { g: 'Setup and timing', k: 'Sites you like', q: 'Websites you like (paste links)', t: 'text' },
   { g: 'Setup and timing', k: 'Competitors', q: 'Competitors\' websites (links)', t: 'text' },
   { g: 'Setup and timing', k: 'Avoid', q: 'Anything to avoid?', t: 'text' }
