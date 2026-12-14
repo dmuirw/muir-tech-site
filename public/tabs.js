@@ -22,6 +22,8 @@
   '.mtab[aria-selected="true"]:hover{transform:translateY(6px) scaleY(.95)}'+
   '.mtab:focus-visible{outline:3px solid #C3AF75;outline-offset:5px}'+
   '.mtab-hide{display:none!important}'+
+  '.mtab-who .ww1{font-weight:700;color:#D9C68C}.mtab-who .ww2{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:500;text-transform:none;letter-spacing:0;color:#F6F7F8;font-size:1.25em}'+
+  '@media (min-width:1000px){.mtabs .mtab.mtab-who{grid-row:1;grid-column:5}}'+
   'header.nav{position:relative!important;top:auto!important}'+
   '@media (max-width:700px){.mtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;padding:10px 0 12px;box-sizing:border-box;max-width:100%}.mtabs .mtab{box-sizing:border-box;min-width:0;width:100%;max-width:100%}.mtab{font-size:12.5px;height:76px;padding:0 12px;border-width:0 18px;border-image-width:0 18px;white-space:normal;text-align:center}.mtab>span{margin-top:9px;line-height:1.08}.mtab:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 6px)!important}}'+
   '@media (prefers-reduced-motion:reduce){.mtab,.mtab>span{transition:none}.mtab:hover,.mtab:active,.mtab[aria-selected="true"]{transform:none}}';
@@ -31,6 +33,7 @@
   /* which parts of the page belong to each tab */
   var GROUPS=[
     {id:'home',key:'n300',label:'Home',parts:['#top','.mq','section.tips','section[aria-labelledby="ph-h"]','section[aria-labelledby="about-h"]']},
+    {id:'who',key:'',label:'Who we are',parts:['#whoweare']},
     {id:'contact',key:'n4',label:'Contact',parts:['#contact']},
     {id:'services',key:'n1',label:'Services',parts:['#services','#access']},
     {id:'ai',key:'n2',label:'AI for business',parts:['#ai']},
@@ -46,8 +49,8 @@
   var onHome=!!q('#top');
   if(!onHome){ /* other pages (e.g. /websites): the same buttons, as links back to each topic */
     var b2=document.createElement('nav');b2.className='mtabs';b2.setAttribute('aria-label','Topics');
-    var HREF={home:'/',services:'/#services',ai:'/#ai',how:'/#how',cams:'/cameras',logos:'/logos',print:'/print',websites:'/websites',local:'/#local',login:'/account',contact:'/#contact'};
-    GROUPS.forEach(function(g){var a=document.createElement('a');a.className='mtab'+(g.id==='login'?' mtab-login':g.id==='cams'?' mtab-cams':g.id==='logos'?' mtab-logos':g.id==='print'?' mtab-print':'');a.href=HREF[g.id];var sp=document.createElement('span');sp.setAttribute('data-t',g.key);sp.textContent=g.label;a.appendChild(sp);
+    var HREF={home:'/',who:'/#whoweare',services:'/#services',ai:'/#ai',how:'/#how',cams:'/cameras',logos:'/logos',print:'/print',websites:'/websites',local:'/#local',login:'/account',contact:'/#contact'};
+    GROUPS.forEach(function(g){var a=document.createElement('a');a.className='mtab'+(g.id==='login'?' mtab-login':g.id==='cams'?' mtab-cams':g.id==='logos'?' mtab-logos':g.id==='print'?' mtab-print':g.id==='who'?' mtab-who':'');a.href=HREF[g.id];var sp=document.createElement('span');if(g.id==='who'){sp.innerHTML='<b class="ww1">Who</b> <i class="ww2">we are</i>'}else{sp.setAttribute('data-t',g.key);sp.textContent=g.label}a.appendChild(sp);
       if(location.pathname.replace(/\.html$/,'')===HREF[g.id]){a.setAttribute('aria-current','page');a.setAttribute('aria-selected','true')}b2.appendChild(a)});
     nav.appendChild(b2);return;
   }
@@ -55,8 +58,8 @@
   var list=document.createElement('div');list.setAttribute('role','tablist');list.style.display='contents';bar.appendChild(list);
   GROUPS.forEach(function(g){
     var el=document.createElement(g.href?'a':'button');
-    el.className='mtab'+(g.id==='login'?' mtab-login':g.id==='cams'?' mtab-cams':g.id==='logos'?' mtab-logos':g.id==='print'?' mtab-print':'');
-    var sp=document.createElement('span');sp.setAttribute('data-t',g.key);sp.textContent=g.label;el.appendChild(sp);
+    el.className='mtab'+(g.id==='login'?' mtab-login':g.id==='cams'?' mtab-cams':g.id==='logos'?' mtab-logos':g.id==='print'?' mtab-print':g.id==='who'?' mtab-who':'');
+    var sp=document.createElement('span');if(g.id==='who'){sp.innerHTML='<b class="ww1">Who</b> <i class="ww2">we are</i>'}else{sp.setAttribute('data-t',g.key);sp.textContent=g.label}el.appendChild(sp);
     if(g.href){el.href=g.href}
     else{el.type='button';el.setAttribute('role','tab');el.setAttribute('aria-selected','false');el.id='mtab-'+g.id;
       el.addEventListener('click',function(){show(g.id,true)})}
