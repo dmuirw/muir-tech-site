@@ -18,7 +18,7 @@
   '.mtab>span{display:block;margin-top:13px;line-height:1.2;transition:transform .14s cubic-bezier(.3,.7,.4,1)}'+
   '.mtab:hover{transform:translateY(5px) scaleY(.96);filter:brightness(1.12) drop-shadow(0 0 10px rgba(42,200,230,.45))}'+
   '.mtab:active{transform:translateY(8px) scaleY(.92);filter:brightness(.95)}'+
-  '.mtab[aria-selected="true"]{color:#F3E2A8;transform:translateY(4px) scaleY(.97);filter:brightness(1.2) drop-shadow(0 4px 12px rgba(60,220,245,.75))}'+
+  '.mtab[aria-selected="true"]{color:#F3E2A8;transform:none;filter:brightness(1.2) drop-shadow(0 4px 12px rgba(60,220,245,.75))}'+
   '.mtab[aria-selected="true"]:hover{transform:translateY(6px) scaleY(.95)}'+
   '.mtab:focus-visible{outline:3px solid #C3AF75;outline-offset:5px}'+
   '.mtab-hide{display:none!important}'+
