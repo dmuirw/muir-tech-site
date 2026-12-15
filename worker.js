@@ -437,6 +437,8 @@ const PB_DEFAULT = [
   { key: 'web-page', group: 'Websites', desc: 'Extra page', m: 0, l: 0 },
   { key: 'web-domain', group: 'Websites', desc: 'Domain, hosting and email setup', m: 0, l: 0 },
   { key: 'web-feat', group: 'Websites', desc: 'Feature', m: 0, l: 0 },
+  // Printing (12-15-2026: every new print job has a one-time $35 setup fee)
+  { key: 'print-setup', group: 'Printing', desc: 'One-time setup fee (new print job)', m: 0, l: 35 },
   // General
   { key: 'gen-visit', group: 'General', desc: 'Service visit', m: 0, l: 0 },
   { key: 'gen-hour', group: 'General', desc: 'Labor (per hour)', m: 0, l: 0 },
@@ -500,6 +502,8 @@ function draftLines(service, a, pb) {
     if (a.pages) L.push({ desc: 'Pages: ' + a.pages, m: 0, l: 0 });
     arr(a.do).forEach((x) => add('web-feat', 'Feature: ' + x));
     if (arr(a.now).some((x) => /no website|domain/i.test(x))) add('web-domain');
+  } else if (service === 'Printing') {
+    if (P['print-setup']) add('print-setup'); else L.push({ desc: 'One-time setup fee (new print job)', m: 0, l: money(35) });
   } else add('gen-visit');
   return L;
 }
