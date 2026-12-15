@@ -795,11 +795,15 @@ async function admin(path, req, env) {
   return bad('Not found', 404);
 }
 
+const REVIEW_URL = 'https://www.google.com/search?q=MUIR+Tech+Wolfeboro+NH+reviews';
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), path = url.pathname.replace(/\/+$/, '') || '/';
     // 12-01-2026: muirtechco.com is the main address; send muirtech.net and www to it
     if (url.hostname !== 'muirtechco.com' && /(^|\.)(muirtech\.net|muirtechco\.com)$/.test(url.hostname)) return Response.redirect('https://muirtechco.com' + url.pathname + url.search, 301);
+    // 12-15-2026: /review sends customers to Google to leave a review (set REVIEW_URL to the profile's review link)
+    if (path === '/review') return Response.redirect(REVIEW_URL, 302);
     if (path === '/api/translate') {
       if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
       try {
