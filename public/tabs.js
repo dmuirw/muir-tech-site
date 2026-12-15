@@ -146,20 +146,3 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
-/* 12-15-2026: Printing / shop tab locked, shows "Coming soon" */
-(function(){
-  var css=document.createElement('style');
-  css.textContent='.mtab.mtab-print.mt-locked{cursor:not-allowed!important;opacity:.6;pointer-events:auto}.mtab.mtab-print.mt-locked .mt-soon{display:block;font-size:.72em;letter-spacing:.06em;line-height:1.1;margin-top:2px;opacity:.9;white-space:nowrap}';
-  document.head.appendChild(css);
-  function lock(){
-    document.querySelectorAll('.mtab.mtab-print').forEach(function(a){
-      if(a.classList.contains('mt-locked'))return;
-      a.classList.add('mt-locked');a.removeAttribute('href');a.setAttribute('aria-disabled','true');
-      a.setAttribute('aria-label','Printing: coming soon');a.setAttribute('title','Coming soon');a.tabIndex=-1;
-      var s=document.createElement('small');s.className='mt-soon';s.textContent='Coming soon';a.appendChild(s);
-      a.addEventListener('click',function(e){e.preventDefault();e.stopPropagation()},true);
-    });
-  }
-  function run(){lock();setTimeout(lock,300);setTimeout(lock,1500)}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
-})();
