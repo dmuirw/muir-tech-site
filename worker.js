@@ -651,17 +651,19 @@ async function quoteRequest(req, env) {
   await env.DB.prepare("UPDATE users SET name=COALESCE(NULLIF(name,''),?), phone=COALESCE(NULLIF(phone,''),?), address=COALESCE(NULLIF(address,''),?) WHERE email=?").bind(name, phone, address, who).run();
   const kind = service === 'Printing' ? 'Printing' : service === 'Websites' ? 'Website' : service === 'Something else' ? 'Something else' : service === 'Logos' ? 'Logo' : service === 'Tech help' ? (clean(b.topic, 40) || 'Computer help') : service === 'Remote help' ? 'Remote help' : 'Security cameras';
   const lvl = answers.level ? ' · ' + (Array.isArray(answers.level) ? answers.level.join(', ') : answers.level) : '';
-  const title = slot ? (mode === 'remote' ? 'Remote help' : kind) + ' · ' + slotLabel(slot).replace(' (Eastern)', '') : (service === 'Something else' ? 'Quote request' : service + ' quote') + lvl;
-  const extra = JSON.stringify({ name, email: okEmail(email) ? email : '', phone, address, date: slot ? slotLabel(slot) : date, business: biz, service, mode, slot, topic: clean(b.topic, 60), answers, message: clean(b.message, 3000), photos: photos.length });
+  const title = (b.senior ? 'SENIOR 10% · ' : '') + (slot ? (mode === 'remote' ? 'Remote help' : kind) + ' · ' + slotLabel(slot).replace(' (Eastern)', '') : (service === 'Something else' ? 'Quote request' : service + ' quote') + lvl);
+  const extra = JSON.stringify({ senior: !!b.senior, name, email: okEmail(email) ? email : '', phone, address, date: slot ? slotLabel(slot) : date, business: biz, service, mode, slot, topic: clean(b.topic, 60), answers, message: clean(b.message, 3000), photos: photos.length });
   const details = clean(b.message, 3000);
   const r = await env.DB.prepare('INSERT INTO projects (email, title, kind, status, details, created, updated, extra) VALUES (?,?,?,?,?,?,?,?)').bind(who, title.slice(0, 100), kind, 'New request', details, now, now, extra).run();
   const id = r.meta && r.meta.last_row_id;
   if (slot) { try { await env.DB.prepare('INSERT INTO bookings (slot, project_id, mode, created) VALUES (?,?,?,?)').bind(slot, id, mode, now).run(); } catch (e) { await env.DB.prepare("UPDATE projects SET details=? WHERE id=?").bind('(Time was taken at the same moment, please call to reschedule) ' + details, id).run(); } }
   for (const ph of photos) await env.DB.prepare('INSERT INTO photos (project_id, data, created) VALUES (?,?,?)').bind(id, ph, now).run();
   const lines = draftLines(service, answers, await pricebook(env));
+  // Senior discount (David 12-20-2026): 10% off any service. A line on the quote; recheck it when the quote changes.
+  if (b.senior) { const t0 = totals(lines).t; lines.push({ desc: 'Senior discount (10% off any service)', m: 0, l: -Math.round(t0 * 10) / 100 }); }
   await env.DB.prepare('INSERT INTO quotes (project_id, lines, status, notes, updated) VALUES (?,?,?,?,?)').bind(id, JSON.stringify(lines), 'draft', '', now).run();
   const ans = Object.entries(answers).map(([k, v]) => k + ': ' + (Array.isArray(v) ? v.join(', ') : v)).join('\n');
-  await alertOwner(env, 'New quote request ' + pnum(id) + ': ' + title, `${pnum(id)} · ${title}\n\nName: ${name}\nEmail: ${email || '-'}\nPhone: ${phone || '-'}\nAddress: ${address || '-'}\nBest date: ${date || '-'}${biz ? '\nBusiness: ' + biz : ''}\n\n${ans}\n\n${details}\n\nA draft quote is ready to price: https://muirtechco.com/admin`);
+  await alertOwner(env, 'New quote request ' + pnum(id) + ': ' + title, `${pnum(id)} · ${title}\n\n${b.senior ? 'SENIOR CITIZEN: take 10% off any service.\n\n' : ''}Name: ${name}\nEmail: ${email || '-'}\nPhone: ${phone || '-'}\nAddress: ${address || '-'}\nBest date: ${date || '-'}${biz ? '\nBusiness: ' + biz : ''}\n\n${ans}\n\n${details}\n\nA draft quote is ready to price: https://muirtechco.com/admin`);
   // 12-02-2026 (David): requests from the Beyond The Box QR page also send a copy to the store for their records; MUIR Tech handles all contact
   if (answers.from === 'Beyond The Box QR') {
     const pto = env.BTB_EMAIL || 'info@beyondthebox.ai';
@@ -827,7 +829,7 @@ export default {
           if (n && n.c >= 8) return Response.json({ ok: false, error: 'Too many messages. Please call or text (603) 600-2843.' }, { status: 429 });
           await env.DB.prepare("INSERT INTO sends (email, ip, t) VALUES ('contact', ?, ?)").bind(ip, now).run();
         }
-        const text = 'New message from the MUIR Tech website\n\nName: ' + (name || '-') + '\nPhone or email: ' + (contact || '-') + '\nTopic: ' + (topic || '-') + '\n\n' + (msg || '(no message)');
+        const text = 'New message from the MUIR Tech website\n\n' + (b.senior ? 'SENIOR CITIZEN: take 10% off any service.\n\n' : '') + 'Name: ' + (name || '-') + '\nPhone or email: ' + (contact || '-') + '\nTopic: ' + (topic || '-') + '\n\n' + (msg || '(no message)');
         const to = env.OWNER_EMAIL || 'dave@muirtechco.com';
         const ok = await sendEmail(env, to, 'Website message' + (name ? ' from ' + name : ''), text, '<pre style="font:15px/1.5 system-ui,sans-serif;white-space:pre-wrap">' + esc(text) + '</pre>');
         if (!ok) return Response.json({ ok: false, error: 'Email is not going through right now. Please call or text (603) 600-2843.' }, { status: 502 });
